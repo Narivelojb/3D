@@ -1,260 +1,251 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dessine en 3D - Formes Géométriques</title>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dessin Libre 3D - C'est toi qui formes</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0f1226;color:#fff;overflow:hidden}
-header{padding:10px 12px;background:linear-gradient(90deg,#7c3aed,#06b6d4,#f59e0b);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-header h1{margin:0;font-size:18px}header p{margin:0;font-size:12px;opacity:.9}
-.main{display:flex;height:calc(100vh - 58px)}
-.toolbar{width:230px;background:#1a1d3d;padding:12px;overflow-y:auto;flex-shrink:0}
-.toolbar h3{margin:14px 0 6px;font-size:13px;color:#22d3ee;text-transform:uppercase}
-.shapeBtn{min-height:48px;font-size:16px;touch-action:manipulation;display:flex;align-items:center;gap:8px;width:100%;padding:14px;border-radius:10px;border:2px solid transparent;background:#232654;color:#fff;cursor:pointer;margin-bottom:6px;font-size:14px;text-align:left}
-.shapeBtn.active{border-color:#06b6d4;background:#0e7490}
-.toolBtn{width:100%;padding:14px;border-radius:10px;border:0;cursor:pointer;margin-bottom:6px;font-weight:700}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font-family:system-ui,Arial;background:#0f1226;color:#fff;overflow:hidden}
+header{padding:10px 12px;background:linear-gradient(90deg,#ec4899,#7c3aed,#06b6d4);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+header h1{margin:0;font-size:17px}header p{margin:2px 0 0;font-size:12px;opacity:.9}
+.main{display:flex;height:calc(100vh - 62px)}
+.tools{width:240px;background:#1a1d3d;padding:12px;overflow-y:auto;flex-shrink:0}
+.tools h3{margin:14px 0 6px;font-size:12px;color:#22d3ee;text-transform:uppercase}
+.big{width:100%;padding:14px;border-radius:12px;border:3px solid transparent;background:#232654;color:#fff;cursor:pointer;margin-bottom:8px;font-size:15px;font-weight:800;text-align:left}
+.big.active{border-color:#06b6d4;background:#0e7490}
+.big small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.chip{display:inline-block;padding:9px 12px;border-radius:999px;background:#232654;margin:0 4px 6px 0;cursor:pointer;font-size:13px;border:2px solid transparent}
+.chip.active{border-color:#06b6d4;background:#0e7490}
 label{display:block;margin:10px 0 4px;font-size:12px}
-input[type=range]{width:100%}input[type=number],input[type=text],select{width:100%;padding:9px;border-radius:8px;border:0;background:#2a2e5e;color:#fff}
-input[type=color]{width:100%;height:40px;border:0;background:none;cursor:pointer}
-.canvasWrap{flex:1;position:relative;background:#0b0e22}
+input[type=range]{width:100%}input[type=color]{width:100%;height:44px;border:0;background:none;cursor:pointer}
+.btn{width:100%;padding:12px;border-radius:10px;border:0;cursor:pointer;font-weight:800;margin-bottom:8px;font-size:14px}
+.canvasWrap{flex:1;position:relative;background:#111433}
 #canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 14px;border-radius:999px;font-size:13px;text-align:center;pointer-events:none;white-space:nowrap}
+.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);padding:10px 14px;border-radius:999px;font-size:13px;text-align:center;pointer-events:none;width:max-content;max-width:94%}
 .hint b{color:#22d3ee}
-.panel{position:absolute;bottom:10px;left:10px;right:10px;background:rgba(26,29,61,.95);border-radius:14px;padding:14px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-.panel b{font-size:14px}.small{font-size:12px;opacity:.8}
-.list{max-height:180px;overflow:auto}
-.item{display:flex;justify-content:space-between;align-items:center;background:#2a2e5e;padding:8px;border-radius:8px;margin-bottom:5px;font-size:13px;cursor:pointer}
-.item.sel{outline:2px solid #06b6d4}
-.item button{border:0;background:#ef4444;color:#fff;border-radius:6px;padding:4px 8px;cursor:pointer}
-@media(max-width:760px){.main{flex-direction:column}.toolbar{width:100%;max-height:48vh;min-height:200px}.hint{font-size:11px;white-space:normal;width:92%}}
+.bottom{position:absolute;bottom:10px;left:10px;right:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.pill{background:rgba(26,29,61,.95);padding:10px 12px;border-radius:12px;font-size:13px}
+.pill button{padding:8px 10px;border-radius:8px;border:0;font-weight:800;cursor:pointer;margin-left:4px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw.active{border-color:#fff;transform:scale(1.15)}
+@media(max-width:780px){.main{flex-direction:column}.tools{width:100%;max-height:38vh;min-height:190px}.hint{font-size:12px;white-space:normal}}
 </style></head>
-<body><script>
-window.__picked='cube';
-function pickShape(id,btn){
-  window.__picked=id;
-  document.querySelectorAll('.shapeBtn').forEach(b=>b.classList.remove('active'));
-  if(btn) btn.classList.add('active');
-  let names={cube:'🧊 Cube',pave:'📦 Pavé droit',sphere:'⚽ Sphère',cylindre:'🥫 Cylindre',cone:'🍦 Cône',pyramide:'🔺 Pyramide',prisme:'🔷 Prisme triangle',tore:'🍩 Tore / Anneau'};
-  let lbl=document.getElementById('chosenLabel');
-  if(lbl) lbl.innerHTML='✅ Forme choisie : '+names[id]+'<br><small>Maintenant glisse ton doigt sur la scène !</small>';
-  let hint=document.getElementById('hint');
-  if(hint) hint.innerHTML='✏️ Tu as choisi <b>'+names[id]+'</b> — <b>glisse ton doigt</b> sur la scène pour la dessiner';
-  if(typeof setMode==='function') setMode('draw');
-  if(window.__onPick) window.__onPick(id);
-}
-</script>
-<header><div><h1>🎨 DESSINE EN 3D — Formes Géométriques</h1><p>Dessine, déplace, agrandis, colorie. Tes formules se calculent toutes seules.</p></div><div><button onclick="clearAll()" style="padding:9px 14px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer">🗑 Tout effacer</button> <button onclick="exemple()" style="padding:9px 14px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:800;cursor:pointer">✨ Exemple</button></div></header>
+<body>
+<header><div><h1>✏️ DESSIN LIBRE 3D</h1><p>C'est TOI qui formes le dessin — pas de formes déjà faites. Tu traces, ça devient 3D.</p></div><div><button onclick="undo()" style="padding:9px 14px;border-radius:999px;border:0;background:#fff;color:#000;font-weight:800;cursor:pointer">↩ Annuler</button> <button onclick="clearAll()" style="padding:9px 14px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer">🗑 Tout effacer</button></div></header>
 <div class="main">
-<div class="toolbar">
-<h3>1. Choisis ta forme 👇 CLIQUE ICI</h3><div id="chosenLabel" style="background:#06b6d4;color:#000;padding:14px;border-radius:10px;font-weight:800;text-align:center;margin-bottom:8px">✅ Forme choisie : 🧊 Cube<br><small>Touche la scène pour dessiner</small></div>
-<div id="shapeBtns">
-<button class="shapeBtn active" onclick="pickShape('cube',this)">🧊 Cube</button>
-<button class="shapeBtn" onclick="pickShape('pave',this)">📦 Pavé droit</button>
-<button class="shapeBtn" onclick="pickShape('sphere',this)">⚽ Sphère</button>
-<button class="shapeBtn" onclick="pickShape('cylindre',this)">🥫 Cylindre</button>
-<button class="shapeBtn" onclick="pickShape('cone',this)">🍦 Cône</button>
-<button class="shapeBtn" onclick="pickShape('pyramide',this)">🔺 Pyramide</button>
-<button class="shapeBtn" onclick="pickShape('prisme',this)">🔷 Prisme triangle</button>
-<button class="shapeBtn" onclick="pickShape('tore',this)">🍩 Tore / Anneau</button>
+<div class="tools">
+<h3>1. Que veux-tu faire ?</h3>
+<button class="big active" id="btnDraw" onclick="setMode('draw',this)">✏️ DESSINER<br><small>Trace avec ton doigt, ton trait devient 3D</small></button>
+<button class="big" id="btnTurn" onclick="setMode('turn',this)">🔄 TOURNER LA VUE<br><small>Glisse pour voir ton dessin de tous les côtés</small></button>
+<button class="big" id="btnErase" onclick="setMode('erase',this)">🧽 GOMMER<br><small>Touche un trait pour l'effacer</small></button>
+
+<h3>2. Sur quoi tu dessines ?</h3>
+<div id="planes">
+<span class="chip active" onclick="setPlane('sol',this)">⬇️ Sur le SOL</span>
+<span class="chip" onclick="setPlane('mur',this)">🧱 Sur le MUR devant</span>
+<span class="chip" onclick="setPlane('cote',this)">➡️ Sur le MUR de côté</span>
+<span class="chip" onclick="setPlane('air',this)">☁️ Dans l'AIR (libre)</span>
 </div>
-<div id="shapeError" style="display:none;background:#991b1b;padding:10px;border-radius:10px;font-size:13px;margin-top:8px">⚠️ 3D non chargée : ouvre une fois avec internet pour charger Three.js, puis ça marchera hors-ligne.</div>
-<h3>2. Mode</h3>
-<button class="toolBtn" id="btnDraw" onclick="setMode('draw')" style="background:#06b6d4;color:#000">✏️ DESSINER — glisse sur la scène</button>
-<button class="toolBtn" id="btnMove" onclick="setMode('move')" style="background:#232654;color:#fff">🖐️ DÉPLACER / TOURNER</button>
-<p class="small">En mode Dessiner : touche la scène, glisse pour faire grandir, lâche pour créer.<br>En mode Déplacer : touche une forme pour la sélectionner, puis glisse pour la déplacer.</p>
-<h3>3. Couleur & taille</h3>
-<label>Couleur de la forme</label><input type="color" id="color" value="#7c3aed" oninput="applyEdit()">
-<label>Largeur / Rayon : <b id="wVal">2</b></label><input type="range" id="width" min="0.3" max="6" step="0.1" value="2" oninput="applyEdit()">
-<label>Hauteur : <b id="hVal">2</b></label><input type="range" id="height" min="0.3" max="6" step="0.1" value="2" oninput="applyEdit()">
-<label>Profondeur : <b id="dVal">2</b></label><input type="range" id="depth" min="0.3" max="6" step="0.1" value="2" oninput="applyEdit()">
-<label>Ou tape les chiffres exacts :</label>
-<div style="display:flex;gap:6px"><input type="number" id="numW" value="2" placeholder="Largeur" oninput="syncNum()"><input type="number" id="numH" value="2" placeholder="Hauteur" oninput="syncNum()"><input type="number" id="numD" value="2" placeholder="Profondeur" oninput="syncNum()"></div>
-<h3>4. Mes formes (<span id="count">0</span>)</h3>
-<div class="list" id="list"></div>
-<div id="formulaBox" style="background:#0b0e22;padding:14px;border-radius:10px;font-size:13px;line-height:1.6;margin-top:8px">Sélectionne une forme pour voir sa formule, son aire et son volume.</div>
+<p style="font-size:12px;opacity:.8">Sur le SOL = tu dessines par terre.<br>Dans l'AIR = ton trait suit ton doigt en profondeur.</p>
+
+<h3>3. Ton crayon</h3>
+<label>Couleur</label>
+<div class="swatches" id="swatches"></div>
+<input type="color" id="color" value="#06b6d4" oninput="syncColor(this.value)">
+<label>Épaisseur du trait : <b id="thickVal">0.12</b></label>
+<input type="range" id="thick" min="0.04" max="0.4" step="0.02" value="0.12" oninput="document.getElementById('thickVal').textContent=this.value">
+<label>Profondeur / Hauteur dans l'air : <b id="depthVal">2</b></label>
+<input type="range" id="depth" min="0" max="6" step="0.2" value="2" oninput="document.getElementById('depthVal').textContent=this.value">
+
+<h3>4. Ton dessin</h3>
+<div id="info" style="background:#0b0e22;padding:10px;border-radius:10px;font-size:13px;line-height:1.6">Tu n'as encore rien dessiné.<br>Choisis <b>✏️ DESSINER</b>, puis trace avec ton doigt sur la scène.</div>
+<button class="btn" onclick="finishShape()" style="background:#22c55e;color:#000">✨ FERMER / REMPLIR ma forme</button>
+<button class="btn" onclick="saveImg()" style="background:#06b6d4;color:#000">📸 Sauvegarder en photo</button>
+<p style="font-size:12px;opacity:.75">Astuce : dessine un contour fermé (ex: une maison, une étoile, un cœur) puis clique <b>FERMER / REMPLIR</b> pour le remplir et en faire un vrai objet 3D.</p>
+<div id="err" style="display:none;background:#991b1b;padding:10px;border-radius:10px;font-size:13px">⚠️ 3D non chargée : ouvre une fois avec internet, puis recharge.</div>
 </div>
 <div class="canvasWrap">
 <canvas id="canvas"></canvas>
-<div class="hint" id="hint">✏️ <b>Choisis une forme à gauche</b> puis <b>glisse ton doigt</b> sur la scène pour la dessiner</div>
-<div class="panel"><div><b id="selName">Aucune forme sélectionnée</b><br><span class="small" id="selInfo">Dessine ta première forme pour commencer</span></div><div><button onclick="dupliquer()" style="padding:9px 12px;border-radius:10px;border:0;background:#06b6d4;font-weight:800;cursor:pointer">📋 Dupliquer</button> <button onclick="supprimerSel()" style="padding:9px 12px;border-radius:10px;border:0;background:#ef4444;color:#fff;font-weight:800;cursor:pointer">🗑 Supprimer</button></div></div>
+<div class="hint" id="hint">✏️ <b>Trace avec ton doigt</b> sur la scène — c'est toi qui formes le dessin</div>
+<div class="bottom">
+<div class="pill">🖐️ <b id="modeLabel">Mode DESSINER</b> • <span id="count">0 trait</span> • <span id="planeLabel">Sur le SOL</span></div>
+<div class="pill"><button onclick="setMode('draw')" style="background:#06b6d4">✏️ Dessiner</button><button onclick="setMode('turn')" style="background:#f59e0b">🔄 Tourner</button><button onclick="undo()" style="background:#fff">↩ Annuler</button></div>
+</div>
 </div>
 </div>
 <script>
-let SHAPES=[
-{id:'cube',name:'Cube',icon:'🧊',formulaA:'A = 6 × a²',formulaV:'V = a³',calc:(w,h,d)=>({aire:6*w*w,vol:w*w*w,detail:`a = ${w} → V = ${w}³ = ${(w*w*w).toFixed(2)}`)},
-{id:'pave',name:'Pavé droit',icon:'📦',formulaA:'A = 2×(Ll+Lh+lh)',formulaV:'V = L × l × h',calc:(w,h,d)=>({aire:2*(w*d+w*h+d*h),vol:w*h*d,detail:`V = ${w} × ${h} × ${d} = ${(w*h*d).toFixed(2)}`)},
-{id:'sphere',name:'Sphère',icon:'⚽',formulaA:'A = 4 × π × r²',formulaV:'V = 4/3 × π × r³',calc:(w,h,d)=>{let r=w/2;return{aire:4*Math.PI*r*r,vol:4/3*Math.PI*r*r*r,detail:`r = ${r} → V = 4/3 × π × ${r}³ = ${(4/3*Math.PI*r*r*r).toFixed(2)}`}},
-{id:'cylindre',name:'Cylindre',icon:'🥫',formulaA:'A = 2πr(r+h)',formulaV:'V = π × r² × h',calc:(w,h,d)=>{let r=w/2;return{aire:2*Math.PI*r*(r+h),vol:Math.PI*r*r*h,detail:`r = ${r}, h = ${h} → V = π × ${r}² × ${h} = ${(Math.PI*r*r*h).toFixed(2)}`}},
-{id:'cone',name:'Cône',icon:'🍦',formulaA:'A = πr(r+g)',formulaV:'V = 1/3 × π × r² × h',calc:(w,h,d)=>{let r=w/2;return{aire:Math.PI*r*(r+Math.sqrt(r*r+h*h)),vol:1/3*Math.PI*r*r*h,detail:`r = ${r}, h = ${h} → V = 1/3 × π × ${r}² × ${h} = ${(1/3*Math.PI*r*r*h).toFixed(2)}`}},
-{id:'pyramide',name:'Pyramide',icon:'🔺',formulaA:'A = B + faces',formulaV:'V = 1/3 × B × h',calc:(w,h,d)=>({aire:w*d+2*w*Math.sqrt((w/2)**2+h*h),vol:1/3*w*d*h,detail:`Base = ${w} × ${d}, h = ${h} → V = 1/3 × ${w*d} × ${h} = ${(1/3*w*d*h).toFixed(2)}`)},
-{id:'prisme',name:'Prisme triangle',icon:'🔷',formulaA:'A = 2×triangle + côtés',formulaV:'V = (b×h/2) × L',calc:(w,h,d)=>({aire:w*h+3*w*d,vol:0.5*w*h*d,detail:`V = (${w}×${h}/2) × ${d} = ${(0.5*w*h*d).toFixed(2)}`)},
-{id:'tore',name:'Tore / Anneau',icon:'🍩',formulaA:'A = 4π² × R × r',formulaV:'V = 2π² × R × r²',calc:(w,h,d)=>{let R=w/2,r=h/4;return{aire:4*Math.PI*Math.PI*R*r,vol:2*Math.PI*Math.PI*R*r*r,detail:`R = ${R}, r = ${r} → V = 2π² × ${R} × ${r}² = ${(2*Math.PI*Math.PI*R*r*r).toFixed(2)}`}},
-];
-let currentShape='cube', mode='draw';
-let canvas=document.getElementById('canvas');
-if(typeof THREE==='undefined'){document.getElementById('shapeError').style.display='block';document.getElementById('hint').innerHTML='⚠️ Ouvre une fois avec internet pour charger la 3D, puis recharge.';}
-let scene=new THREE.Scene(); scene.background=new THREE.Color(0x0b0e22);
-let camera=new THREE.PerspectiveCamera(50,1,0.1,100); camera.position.set(6,5,8); camera.lookAt(0,0,0);
-let renderer=new THREE.WebGLRenderer({canvas,antialias:true});
-function resize(){let r=canvas.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();}
-window.addEventListener('resize',resize); setTimeout(resize,50);
-scene.add(new THREE.AmbientLight(0xffffff,0.9));
-let dl=new THREE.DirectionalLight(0xffffff,0.9); dl.position.set(5,8,5); scene.add(dl);
-let dl2=new THREE.DirectionalLight(0x06b6d4,0.4); dl2.position.set(-5,3,-5); scene.add(dl2);
-// Sol quadrillé
-let grid=new THREE.GridHelper(20,20,0x22d3ee,0x2e3260); scene.add(grid);
-let ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x141736,transparent:true,opacity:0.6}));
-ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; scene.add(ground);
-let objects=[]; let selected=null; let drawing=null; let dragging=null;
-function makeGeometry(type,w,h,d){
- if(type==='cube') return new THREE.BoxGeometry(w,w,w);
- if(type==='pave') return new THREE.BoxGeometry(w,h,d);
- if(type==='sphere') return new THREE.SphereGeometry(w/2,32,32);
- if(type==='cylindre') return new THREE.CylinderGeometry(w/2,w/2,h,32);
- if(type==='cone') return new THREE.ConeGeometry(w/2,h,32);
- if(type==='pyramide') return new THREE.ConeGeometry(w/2,h,4);
- if(type==='prisme') return new THREE.CylinderGeometry(w/2,w/2,d,3);
- if(type==='tore') return new THREE.TorusGeometry(w/2,h/4,16,50);
- return new THREE.BoxGeometry(w,h,d);
-}
-function createShape(type,x,z,w,h,d,color){
- let geo=makeGeometry(type,w,h,d);
- let mat=new THREE.MeshStandardMaterial({color:color||document.getElementById('color').value,roughness:0.35,metalness:0.1});
- let mesh=new THREE.Mesh(geo,mat);
- mesh.position.set(x, h/2, z);
- let edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xffffff}));
- mesh.add(edges);
- mesh.userData={type,w,h,d,color:mat.color.getHex(),name:SHAPES.find(s=>s.id===type).name};
- scene.add(mesh); objects.push(mesh); select(mesh); refreshList(); return mesh;
-}
-function select(mesh){
- selected=mesh; objects.forEach(o=>{o.material.emissive=new THREE.Color(0x000000);});
- if(mesh){mesh.material.emissive=new THREE.Color(0x1e3a5f); updatePanel();}
- else updatePanel();
- refreshList();
-}
-function updatePanel(){
- let box=document.getElementById('formulaBox');
- if(!selected){document.getElementById('selName').textContent='Aucune forme sélectionnée';document.getElementById('selInfo').textContent='Dessine ta première forme pour commencer';box.innerHTML='Sélectionne une forme pour voir sa formule, son aire et son volume.';return;}
- let u=selected.userData; let s=SHAPES.find(x=>x.id===u.type); let r=s.calc(u.w,u.h,u.d);
- document.getElementById('selName').textContent=s.icon+' '+u.name+' n°'+(objects.indexOf(selected)+1);
- document.getElementById('selInfo').textContent=`Largeur ${u.w} • Hauteur ${u.h} • Profondeur ${u.d} • Couleur`;
- document.getElementById('color').value='#'+new THREE.Color(u.color).getHexString();
- document.getElementById('width').value=u.w; document.getElementById('height').value=u.h; document.getElementById('depth').value=u.d;
- document.getElementById('numW').value=u.w; document.getElementById('numH').value=u.h; document.getElementById('numD').value=u.d;
- document.getElementById('wVal').textContent=u.w; document.getElementById('hVal').textContent=u.h; document.getElementById('dVal').textContent=u.d;
- box.innerHTML=`<b>${s.icon} ${u.name}</b><br><b>Aire :</b> ${s.formulaA} → <b>${r.aire.toFixed(2)} cm²</b><br><b>Volume :</b> ${s.formulaV} → <b>${r.vol.toFixed(2)} cm³</b><br><span style="opacity:.8">${r.detail}</span>`;
-}
-function refreshList(){
- document.getElementById('count').textContent=objects.length;
- document.getElementById('list').innerHTML=objects.map((o,i)=>{
-  let s=SHAPES.find(x=>x.id===o.userData.type);
-  return `<div class="item ${o===selected?'sel':''}" onclick="selectByIndex(${i})"><span>${s.icon} ${o.userData.name} ${i+1} — ${o.userData.w}×${o.userData.h}×${o.userData.d}</span><button onclick="event.stopPropagation();deleteByIndex(${i})">✕</button></div>`;
- }).join('') || '<p class="small">Aucune forme. Dessine-en une !</p>';
-}
-function selectByIndex(i){select(objects[i]);}
-function deleteByIndex(i){let m=objects[i]; scene.remove(m); objects.splice(i,1); if(selected===m) selected=null; select(selected); refreshList();}
-function supprimerSel(){if(!selected) return alert('Sélectionne d’abord une forme'); deleteByIndex(objects.indexOf(selected));}
-function dupliquer(){if(!selected) return alert('Sélectionne d’abord une forme'); let u=selected.userData; createShape(u.type, selected.position.x+1.5, selected.position.z, u.w,u.h,u.d, u.color);}
-function clearAll(){objects.forEach(o=>scene.remove(o)); objects=[]; selected=null; select(null); refreshList();}
-function exemple(){clearAll(); createShape('cube',-3,0,2,2,2,'#7c3aed'); createShape('sphere',0,0,2,2,2,'#06b6d4'); createShape('cylindre',3,0,2,3,2,'#f59e0b'); createShape('cone',-1.5,-2.5,2,3,2,'#ec4899'); createShape('pyramide',2,-2.5,2,2.5,2,'#10b981');}
-function setMode(m){mode=m; document.getElementById('btnDraw').style.background=m==='draw'?'#06b6d4':'#232654'; document.getElementById('btnDraw').style.color=m==='draw'?'#000':'#fff'; document.getElementById('btnMove').style.background=m==='move'?'#06b6d4':'#232654'; document.getElementById('btnMove').style.color=m==='move'?'#000':'#fff'; canvas.style.cursor=m==='draw'?'crosshair':'grab'; document.getElementById('hint').innerHTML=m==='draw'?'✏️ <b>Glisse ton doigt</b> sur la scène pour dessiner ta forme':'🖐️ <b>Touche une forme</b> pour la sélectionner, puis glisse pour la déplacer';}
-function applyEdit(){
- if(!selected){
-   // pas de sélection : on change juste les valeurs par défaut pour la prochaine forme
-   document.getElementById('wVal').textContent=document.getElementById('width').value;
-   document.getElementById('hVal').textContent=document.getElementById('height').value;
-   document.getElementById('dVal').textContent=document.getElementById('depth').value;
-   return;
- }
- let w=parseFloat(document.getElementById('width').value), h=parseFloat(document.getElementById('height').value), d=parseFloat(document.getElementById('depth').value);
- let col=document.getElementById('color').value;
- let u=selected.userData; u.w=w; u.h=h; u.d=d; u.color=new THREE.Color(col).getHex();
- selected.geometry.dispose(); selected.geometry=makeGeometry(u.type,w,h,d);
- // refaire les arêtes
- selected.children.forEach(c=>selected.remove(c));
- selected.add(new THREE.LineSegments(new THREE.EdgesGeometry(selected.geometry),new THREE.LineBasicMaterial({color:0xffffff})));
- selected.material.color.set(col); selected.position.y=h/2;
- updatePanel(); refreshList();
-}
-function syncNum(){
- document.getElementById('width').value=document.getElementById('numW').value;
- document.getElementById('height').value=document.getElementById('numH').value;
- document.getElementById('depth').value=document.getElementById('numD').value;
- applyEdit();
-}
-// Boutons formes
-// boutons déjà en dur dans le HTML, on ne les écrase plus
-function pickShape(id,btn){
-  currentShape=id;
-  document.querySelectorAll('.shapeBtn').forEach(b=>b.classList.remove('active'));
+// --- Couleurs ---
+let COLORS=['#06b6d4','#7c3aed','#ec4899','#f59e0b','#22c55e','#ef4444','#ffffff','#f97316'];
+let curColor='#06b6d4';
+document.getElementById('swatches').innerHTML=COLORS.map(c=>`<div class="sw ${c===curColor?'active':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`).join('');
+function pickColor(c,el){curColor=c;document.getElementById('color').value=c;document.querySelectorAll('.sw').forEach(s=>s.classList.remove('active'));if(el)el.classList.add('active');}
+function syncColor(v){curColor=v;}
+let mode='draw', plane='sol';
+function setMode(m,btn){
+  mode=m;
+  document.querySelectorAll('.big').forEach(b=>b.classList.remove('active'));
   if(btn) btn.classList.add('active');
-  let s=(typeof SHAPES!=='undefined'?SHAPES.find(x=>x.id===id):null)||{icon:'🧊',name:id};
-  document.getElementById('chosenLabel').innerHTML='✅ Forme choisie : '+s.icon+' '+s.name+'<br><small>Maintenant glisse ton doigt sur la scène !</small>';
-  document.getElementById('hint').innerHTML='✏️ Tu as choisi <b>'+s.icon+' '+s.name+'</b> — <b>glisse ton doigt</b> sur la scène pour la dessiner';
-  setMode('draw');
-  // petit flash pour être sûr que le clic a marché
-  let l=document.getElementById('chosenLabel'); l.style.background='#22c55e'; setTimeout(()=>l.style.background='#06b6d4',400);
+  else document.getElementById(m==='draw'?'btnDraw':m==='turn'?'btnTurn':'btnErase').classList.add('active');
+  document.getElementById('modeLabel').textContent=m==='draw'?'Mode DESSINER':m==='turn'?'Mode TOURNER LA VUE':'Mode GOMMER';
+  document.getElementById('canvas').style.cursor=m==='draw'?'crosshair':m==='turn'?'grab':'cell';
+  document.getElementById('hint').innerHTML=m==='draw'?'✏️ <b>Trace avec ton doigt</b> sur la scène — c’est toi qui formes le dessin':m==='turn'?'🔄 <b>Glisse</b> pour tourner autour de ton dessin — 2 doigts pour zoomer':'🧽 <b>Touche un trait</b> pour l’effacer';
 }
-// Raycaster pour dessiner / déplacer sur le sol
-let ray=new THREE.Raycaster(), mouse=new THREE.Vector2(), plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+function setPlane(p,el){
+  plane=p;
+  document.querySelectorAll('#planes .chip').forEach(c=>c.classList.remove('active')); if(el)el.classList.add('active');
+  let names={sol:'Sur le SOL',mur:'Sur le MUR devant',cote:'Sur le MUR de côté',air:'Dans l’AIR (libre)'};
+  document.getElementById('planeLabel').textContent=names[p];
+  document.getElementById('hint').innerHTML='✏️ Tu dessines <b>'+names[p]+'</b> — trace avec ton doigt';
+}
+// --- 3D ---
+let strokes=[]; // chaque trait = {points:[Vector3], color, thick, meshGroup}
+let currentPoints=null, currentGroup=null, currentLine=null;
+let canvas=document.getElementById('canvas');
+if(typeof THREE==='undefined'){document.getElementById('err').style.display='block';}
+let scene=null,camera=null,renderer=null,ray=null,mouse=null;
+let camTheta=0.7, camPhi=0.9, camDist=9;
+try{
+scene=new THREE.Scene(); scene.background=new THREE.Color(0x111433);
+camera=new THREE.PerspectiveCamera(50,1,0.1,100);
+renderer=new THREE.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+function resize(){let r=canvas.parentElement.getBoundingClientRect();renderer.setSize(r.width,r.height);camera.aspect=r.width/r.height;camera.updateProjectionMatrix();updateCam();}
+window.addEventListener('resize',resize); setTimeout(resize,80);
+scene.add(new THREE.AmbientLight(0xffffff,1));
+let dl=new THREE.DirectionalLight(0xffffff,0.9); dl.position.set(5,8,5); scene.add(dl);
+let dl2=new THREE.DirectionalLight(0x06b6d4,0.5); dl2.position.set(-5,3,-5); scene.add(dl2);
+let grid=new THREE.GridHelper(20,20,0x22d3ee,0x2e3260); scene.add(grid);
+let ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.MeshStandardMaterial({color:0x141736,transparent:true,opacity:0.55}));
+ground.rotation.x=-Math.PI/2; ground.position.y=-0.01; scene.add(ground);
+function updateCam(){
+  camera.position.set(Math.sin(camTheta)*Math.sin(camPhi)*camDist, Math.cos(camPhi)*camDist+1, Math.cos(camTheta)*Math.sin(camPhi)*camDist);
+  camera.lookAt(0,1,0);
+}
+updateCam();
+ray=new THREE.Raycaster(); mouse=new THREE.Vector2();
 function getPoint(e){
- let r=canvas.getBoundingClientRect();
- mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1;
- ray.setFromCamera(mouse,camera);
- let pt=new THREE.Vector3(); ray.ray.intersectPlane(plane,pt); return pt;
+  let r=canvas.getBoundingClientRect();
+  mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse,camera);
+  let pt=new THREE.Vector3();
+  if(plane==='sol'){
+    let pl=new THREE.Plane(new THREE.Vector3(0,1,0),0); ray.ray.intersectPlane(pl,pt); pt.y=0.05;
+  }else if(plane==='mur'){
+    let pl=new THREE.Plane(new THREE.Vector3(0,0,1),0); // z=0
+    if(!ray.ray.intersectPlane(pl,pt)) pt.set(0,2,0);
+  }else if(plane==='cote'){
+    let pl=new THREE.Plane(new THREE.Vector3(1,0,0),0);
+    if(!ray.ray.intersectPlane(pl,pt)) pt.set(0,2,0);
+  }else{ // air : à distance fixe devant caméra + hauteur choisie
+    let d=parseFloat(document.getElementById('depth').value);
+    pt.copy(ray.ray.direction).multiplyScalar(6).add(camera.position);
+    pt.y = d; // la hauteur = slider profondeur
+  }
+  // limiter à la scène
+  pt.x=Math.max(-9,Math.min(9,pt.x)); pt.y=Math.max(0,Math.min(7,pt.y)); pt.z=Math.max(-9,Math.min(9,pt.z));
+  return pt;
 }
-function pickObject(e){
- let r=canvas.getBoundingClientRect();
- mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1;
- ray.setFromCamera(mouse,camera);
- let hits=ray.intersectObjects(objects,false);
- return hits.length?hits[0].object:null;
+function makeTube(points,color,thick){
+  let g=new THREE.Group();
+  if(points.length<2) return g;
+  if(points.length===2){
+    // petit segment
+    let dir=points[1].clone().sub(points[0]); let len=dir.length(); if(len<0.01) len=0.01;
+    let cyl=new THREE.Mesh(new THREE.CylinderGeometry(thick,thick,len,10),new THREE.MeshStandardMaterial({color}));
+    cyl.position.copy(points[0]).add(points[1]).multiplyScalar(0.5);
+    cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir.normalize());
+    g.add(cyl);
+  }else{
+    let curve=new THREE.CatmullRomCurve3(points);
+    let tube=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(20,points.length*2),thick,10,false),new THREE.MeshStandardMaterial({color,roughness:0.4}));
+    g.add(tube);
+  }
+  // boules aux points pour un trait continu et doux
+  points.forEach(p=>{
+    let s=new THREE.Mesh(new THREE.SphereGeometry(thick*1.05,10,10),new THREE.MeshStandardMaterial({color}));
+    s.position.copy(p); g.add(s);
+  });
+  return g;
 }
+function refreshInfo(){
+  document.getElementById('count').textContent=strokes.length+' trait'+(strokes.length>1?'s':'');
+  document.getElementById('info').innerHTML=strokes.length===0?'Tu n’as encore rien dessiné.<br>Choisis <b>✏️ DESSINER</b>, puis trace avec ton doigt sur la scène.':`Tu as <b>${strokes.length} trait(s)</b> dessinés par toi.<br>Continue à tracer, ou clique <b>🔄 TOURNER</b> pour voir ton dessin en 3D de tous les côtés.<br><small>Chaque trait est devenu un tube 3D.</small>`;
+}
+let drawing=false, turning=false, lastX=0,lastY=0;
 canvas.addEventListener('pointerdown',e=>{
- canvas.setPointerCapture(e.pointerId);
- let pt=getPoint(e);
- if(mode==='draw'){
-   let w=parseFloat(document.getElementById('width').value), h=parseFloat(document.getElementById('height').value), d=parseFloat(document.getElementById('depth').value);
-   drawing=createShape(currentShape,pt.x,pt.z,w,h,d);
-   drawing.userData.startX=pt.x; drawing.userData.startZ=pt.z;
-   document.getElementById('hint').innerHTML='🎨 <b>Continue de glisser</b> pour agrandir ta forme, puis lâche !';
- } else {
-   let obj=pickObject(e);
-   if(obj){select(obj); dragging={obj,startX:pt.x,startZ:pt.z,ox:obj.position.x,oz:obj.position.z};}
-   else select(null);
- }
+  canvas.setPointerCapture(e.pointerId);
+  if(mode==='draw'){
+    drawing=true; currentPoints=[getPoint(e)]; currentGroup=new THREE.Group(); scene.add(currentGroup);
+    document.getElementById('hint').innerHTML='🎨 <b>Continue, ne lâche pas</b> — ton trait se forme...';
+  }else if(mode==='turn'){turning=true;lastX=e.clientX;lastY=e.clientY;}
+  else if(mode==='erase'){
+    // trouver le trait le plus proche
+    let r=canvas.getBoundingClientRect(); mouse.x=((e.clientX-r.left)/r.width)*2-1; mouse.y=-((e.clientY-r.top)/r.height)*2+1; ray.setFromCamera(mouse,camera);
+    let hits=ray.intersectObjects(scene.children,true);
+    // remonter au groupe de trait
+    for(let h of hits){let o=h.object; while(o && o.parent && o.parent!==scene) o=o.parent; if(o && strokes.some(s=>s.group===o)){eraseStroke(o);break;}}
+  }
 });
 canvas.addEventListener('pointermove',e=>{
- if(drawing){
-   let pt=getPoint(e); let w=Math.max(0.3,Math.abs(pt.x-drawing.userData.startX)*2+0.5); let d=Math.max(0.3,Math.abs(pt.z-drawing.userData.startZ)*2+0.5); let h=drawing.userData.h;
-   // on agrandit en glissant : largeur = distance glissée
-   drawing.userData.w=parseFloat(w.toFixed(1)); drawing.userData.d=parseFloat(d.toFixed(1));
-   drawing.geometry.dispose(); drawing.geometry=makeGeometry(drawing.userData.type,w,h,d);
-   drawing.children.forEach(c=>drawing.remove(c)); drawing.add(new THREE.LineSegments(new THREE.EdgesGeometry(drawing.geometry),new THREE.LineBasicMaterial({color:0xffffff})));
-   updatePanel(); refreshList();
- }
- if(dragging){
-   let pt=getPoint(e); dragging.obj.position.x=dragging.ox+(pt.x-dragging.startX); dragging.obj.position.z=dragging.oz+(pt.z-dragging.startZ);
- }
- // Rotation de la caméra avec 2 doigts / clic droit : on laisse Orbit simple via molette ? On gère rotation auto
+  if(drawing && currentPoints){
+    let pt=getPoint(e);
+    let last=currentPoints[currentPoints.length-1];
+    if(pt.distanceTo(last)>0.08){ // ne pas mettre trop de points
+      currentPoints.push(pt);
+      // preview : reconstruire le tube en direct
+      scene.remove(currentGroup); currentGroup.children.forEach(c=>{if(c.geometry)c.geometry.dispose();});
+      currentGroup=makeTube(currentPoints,curColor,parseFloat(document.getElementById('thick').value));
+      scene.add(currentGroup);
+    }
+  }
+  if(turning){camTheta-=(e.clientX-lastX)*0.01; camPhi=Math.max(0.15,Math.min(1.5,camPhi-(e.clientY-lastY)*0.01)); lastX=e.clientX; lastY=e.clientY; updateCam();}
 });
-canvas.addEventListener('pointerup',e=>{
- if(drawing){drawing=null; document.getElementById('hint').innerHTML='✅ <b>Forme créée !</b> Dessine-en une autre ou touche-la pour la modifier.'; setTimeout(()=>{if(mode==='draw') document.getElementById('hint').innerHTML='✏️ <b>Glisse ton doigt</b> sur la scène pour dessiner ta forme';},2500);}
- dragging=null;
-});
-// Molette = zoom, Shift+glisser = tourner la caméra
-canvas.addEventListener('wheel',e=>{e.preventDefault(); let s=e.deltaY>0?1.1:0.9; camera.position.multiplyScalar(s);}, {passive:false});
-let camAngle=0;
-setInterval(()=>{ if(!drawing && !dragging && objects.length===0){ camAngle+=0.002; } }, 16);
-// Animation : rotation lente de la scène quand on ne dessine pas
-(function anim(){requestAnimationFrame(anim);
- if(!drawing && !dragging){
-   // petite rotation douce de la caméra autour du centre pour voir en 3D
-   let t=Date.now()*0.00015;
-   // on ne bouge la caméra que si l'utilisateur n'a pas encore bougé ? On garde fixe pour ne pas gêner, on fait tourner les formes sélectionnées légèrement
-   if(selected && mode==='move'){ selected.rotation.y+=0.002; }
- }
- renderer.render(scene,camera);
-})();
-setMode('draw'); refreshList(); exemple();
+function endStroke(){
+  if(!drawing) return; drawing=false;
+  if(currentPoints && currentPoints.length>=2){
+    strokes.push({points:currentPoints,color:curColor,thick:parseFloat(document.getElementById('thick').value),group:currentGroup});
+  }else if(currentGroup){scene.remove(currentGroup);}
+  currentPoints=null; currentGroup=null; refreshInfo();
+  document.getElementById('hint').innerHTML='✅ <b>Trait créé !</b> Trace un autre trait, ou clique 🔄 TOURNER pour voir en 3D';
+  setTimeout(()=>{if(mode==='draw') document.getElementById('hint').innerHTML='✏️ <b>Trace avec ton doigt</b> sur la scène — c’est toi qui formes le dessin';},2500);
+}
+canvas.addEventListener('pointerup',endStroke);
+canvas.addEventListener('pointercancel',endStroke);
+canvas.addEventListener('wheel',e=>{e.preventDefault(); camDist=Math.max(3,Math.min(20,camDist+e.deltaY*0.01)); updateCam();},{passive:false});
+function eraseStroke(g){
+  scene.remove(g); strokes=strokes.filter(s=>s.group!==g); refreshInfo();
+}
+window.__eraseStroke=eraseStroke;
+(function anim(){requestAnimationFrame(anim); if(renderer) renderer.render(scene,camera);})();
+}catch(err){document.getElementById('err').style.display='block';console.log(err);}
+function undo(){
+  let s=strokes.pop(); if(s && scene) scene.remove(s.group); refreshInfo();
+}
+function clearAll(){
+  strokes.forEach(s=>{if(scene) scene.remove(s.group);}); strokes=[]; refreshInfo();
+  document.getElementById('hint').innerHTML='🗑 Tout effacé — <b>recommence ton dessin</b>';
+}
+function finishShape(){
+  if(strokes.length===0) return alert('Dessine d’abord un contour avec ton doigt !');
+  let last=strokes[strokes.length-1];
+  if(last.points.length<3) return alert('Dessine un contour fermé (au moins 3 traits) puis réessaie.');
+  // Fermer le dernier trait : relier dernier point au premier + remplir
+  let pts=last.points;
+  let shape=new THREE.Shape();
+  shape.moveTo(pts[0].x, pts[0].z);
+  for(let i=1;i<pts.length;i++) shape.lineTo(pts[i].x, pts[i].z);
+  shape.closePath();
+  try{
+    let geo=new THREE.ExtrudeGeometry(shape,{depth:1.2,bevelEnabled:true,bevelThickness:0.15,bevelSize:0.15,bevelSegments:2});
+    let mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:last.color,roughness:0.4}));
+    mesh.rotation.x=-Math.PI/2; mesh.position.y=0.1;
+    scene.add(mesh);
+    strokes.push({points:pts,color:last.color,thick:last.thick,group:mesh,isFill:true});
+    document.getElementById('hint').innerHTML='✨ <b>Bravo, ta forme est remplie et en 3D !</b> Tourne la vue pour la voir.';
+    refreshInfo();
+  }catch(e){alert('Ton contour doit être fermé et sans croisement. Retrace-le en un seul trait fermé.');}
+}
+function saveImg(){
+  if(!renderer) return;
+  let a=document.createElement('a'); a.download='mon-dessin-3d.png'; a.href=renderer.domElement.toDataURL('image/png'); a.click();
+}
+refreshInfo();
 </script></body></html>
