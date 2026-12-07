@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Géométrie 3D - Formules</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0f1226;color:#fff}header{padding:18px 16px;text-align:center;background:linear-gradient(90deg,#7c3aed,#06b6d4)}header h1{margin:0;font-size:26px}header p{margin:6px 0 0;opacity:.9}.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}.tabs button{border:0;padding:10px 16px;border-radius:999px;background:#232654;color:#fff;cursor:pointer;font-weight:700}.tabs button.active{background:#06b6d4;color:#000}.search{max-width:600px;margin:0 auto;padding:0 12px}.search input{width:100%;padding:12px;border-radius:12px;border:0;background:#1e2145;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:14px}.card{background:#1a1d3d;border:1px solid #2e3260;border-radius:18px;padding:14px}.card h3{margin:0 0 6px}.badge{display:inline-block;background:#7c3aed;padding:3px 10px;border-radius:999px;font-size:12px}.canvasBox{height:220px;background:#0b0e22;border-radius:12px;overflow:hidden;margin:10px 0}.formula{background:#0b0e22;padding:10px;border-radius:10px;font-size:14px;line-height:1.7}.formula b{color:#22d3ee}label{display:block;margin:8px 0 4px;font-size:13px}input[type=range]{width:100%}input[type=number]{width:100%;padding:9px;border-radius:8px;border:0;background:#2a2e5e;color:#fff}.result{background:#065f46;padding:10px;border-radius:10px;margin-top:10px;font-weight:700}.detail{font-weight:400;font-size:13px;opacity:.9}.btn{background:#06b6d4;border:0;padding:10px 14px;border-radius:10px;font-weight:800;cursor:pointer;margin-top:8px}.quiz{max-width:700px;margin:14px auto;background:#1a1d3d;padding:16px;border-radius:16px}.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px;border-radius:10px;border:0;background:#2a2e5e;color:#fff;cursor:pointer}table{width:100%;border-collapse:collapse;background:#1a1d3d}th,td{padding:8px;border-bottom:1px solid #333;text-align:left;font-size:13px}.wrap{padding:0 14px 30px}.unit{ text-align:center;padding:6px}.unit button{padding:8px 12px;border-radius:999px;border:0;cursor:pointer}svg{width:100%;height:140px}</style></head>
+<body>
+<header><h1>📐 GÉOMÉTRIE 3D - FORMULES</h1><p>Toutes les formules géométriques • Visualisation 3D • Calculateur • Quiz</p></header>
+<div class="unit">Unité : <button onclick="setUnit('mm')">mm</button> <button onclick="setUnit('cm')" id="uCm" style="background:#06b6d4">cm</button> <button onclick="setUnit('m')">m</button> <span id="unitLabel">cm</span></div>
+<div class="tabs"><button class="active" onclick="showTab('3d',this)">🧊 Formes 3D</button><button onclick="showTab('2d',this)">📏 Figures 2D</button><button onclick="showTab('quiz',this)">🎯 Quiz</button><button onclick="showTab('table',this)">📋 Tableau Récap</button></div>
+<div class="search"><input id="q" placeholder="🔍 Rechercher une forme : cube, sphère, cylindre..." oninput="filter()"></div>
+<div id="view3d" class="grid"></div>
+<div id="view2d" class="grid" style="display:none"></div>
+<div id="viewQuiz" style="display:none"><div class="quiz"><h2>🎯 Quiz Géométrie</h2><div id="quizBox"></div><button class="btn" onclick="nextQ()">Question suivante ➜</button><p>Score : <b id="score">0</b> / <span id="totalQ">0</span></p></div></div>
+<div id="viewTable" style="display:none" class="wrap"><h2>📋 Tableau récapitulatif</h2><table><tr><th>Forme</th><th>Aire / Surface</th><th>Volume</th><th>Périmètre</th></tr>
+<tr><td>Cube (a)</td><td>6a²</td><td>a³</td><td>12a</td></tr><tr><td>Pavé (L×l×h)</td><td>2(Ll+Lh+lh)</td><td>L×l×h</td><td>—</td></tr><tr><td>Sphère (r)</td><td>4πr²</td><td>4/3 πr³</td><td>2πr (grand cercle)</td></tr><tr><td>Cylindre (r,h)</td><td>2πr(r+h)</td><td>πr²h</td><td>2πr</td></tr><tr><td>Cône (r,h)</td><td>πr(r+g)</td><td>1/3 πr²h</td><td>2πr</td></tr><tr><td>Pyramide (B,h)</td><td>B + faces</td><td>1/3 B×h</td><td>—</td></tr><tr><td>Carré (c)</td><td>c²</td><td>—</td><td>4c</td></tr><tr><td>Rectangle (L,l)</td><td>L×l</td><td>—</td><td>2(L+l)</td></tr><tr><td>Triangle (b,h)</td><td>(b×h)/2</td><td>—</td><td>a+b+c</td></tr><tr><td>Cercle (r)</td><td>πr²</td><td>—</td><td>2πr</td></tr><tr><td>Trapèze (B,b,h)</td><td>(B+b)×h/2</td><td>—</td><td>somme côtés</td></tr><tr><td>Losange (D,d)</td><td>(D×d)/2</td><td>—</td><td>4c</td></tr></table></div>
+<script>
+let UNIT='cm';
+function setUnit(u){UNIT=u;document.getElementById('unitLabel').textContent=u;render();}
+function showTab(t,btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');['view3d','view2d','viewQuiz','viewTable'].forEach(id=>document.getElementById(id).style.display='none');document.getElementById(t==='3d'?'view3d':t==='2d'?'view2d':t==='quiz'?'viewQuiz':'viewTable').style.display=t==='3d'||t==='2d'?'grid':'block';if(t==='3d')setTimeout(init3D,50);}
+function filter(){let v=document.getElementById('q').value.toLowerCase();document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.name.includes(v)?'block':'none');}
+const shapes3d=[
+{id:'cube',name:'Cube',type:'cube',params:[{k:'a',label:'Arête a',def:3,min:1,max:10}],aire:a=>6*a.a*a.a,vol:a=>a.a**3,formuleA:'A = 6 × a²',formuleV:'V = a³',desc:'a = arête'},
+{id:'pave',name:'Pavé droit',type:'box',params:[{k:'L',label:'Longueur L',def:5,min:1,max:10},{k:'l',label:'Largeur l',def:3,min:1,max:10},{k:'h',label:'Hauteur h',def:4,min:1,max:10}],aire:p=>2*(p.L*p.l+p.L*p.h+p.l*p.h),vol:p=>p.L*p.l*p.h,formuleA:'A = 2×(Ll + Lh + lh)',formuleV:'V = L × l × h',desc:'L=longueur, l=largeur, h=hauteur'},
+{id:'sphere',name:'Sphère',type:'sphere',params:[{k:'r',label:'Rayon r',def:3,min:1,max:8}],aire:p=>4*Math.PI*p.r*p.r,vol:p=>4/3*Math.PI*p.r**3,formuleA:'A = 4 × π × r²',formuleV:'V = 4/3 × π × r³',desc:'r = rayon'},
+{id:'cylindre',name:'Cylindre',type:'cylinder',params:[{k:'r',label:'Rayon r',def:2,min:1,max:6},{k:'h',label:'Hauteur h',def:5,min:1,max:10}],aire:p=>2*Math.PI*p.r*(p.r+p.h),vol:p=>Math.PI*p.r*p.r*p.h,formuleA:'A = 2πr(r+h)',formuleV:'V = π × r² × h',desc:'r=rayon, h=hauteur'},
+{id:'cone',name:'Cône',type:'cone',params:[{k:'r',label:'Rayon r',def:3,min:1,max:6},{k:'h',label:'Hauteur h',def:5,min:1,max:10}],aire:p=>Math.PI*p.r*(p.r+Math.sqrt(p.r*p.r+p.h*p.h)),vol:p=>1/3*Math.PI*p.r*p.r*p.h,formuleA:'A = πr(r+g)  g=√(r²+h²)',formuleV:'V = 1/3 × π × r² × h',desc:'r=rayon, h=hauteur, g=génératrice'},
+{id:'pyramide',name:'Pyramide à base carrée',type:'pyramid',params:[{k:'a',label:'Côté base a',def:4,min:1,max:8},{k:'h',label:'Hauteur h',def:5,min:1,max:10}],aire:p=>p.a*p.a+2*p.a*Math.sqrt((p.a/2)**2+p.h**2),vol:p=>1/3*p.a*p.a*p.h,formuleA:'A = B + faces latérales',formuleV:'V = 1/3 × B × h',desc:'B = aire base, h=hauteur'},
+{id:'prisme',name:'Prisme triangulaire',type:'prism',params:[{k:'b',label:'Base b',def:4,min:1,max:8},{k:'h',label:'Hauteur triangle h',def:3,min:1,max:8},{k:'L',label:'Longueur L',def:6,min:1,max:10}],aire:p=>p.b*p.h + 3*p.b*p.L,vol:p=>0.5*p.b*p.h*p.L,formuleA:'A = 2×Aire triangle + périmètre×L',formuleV:'V = (b×h/2) × L',desc:'b,h=triangle, L=longueur'},
+{id:'tetra',name:'Tétraèdre',type:'tetra',params:[{k:'a',label:'Arête a',def:4,min:1,max:8}],aire:p=>Math.sqrt(3)*p.a*p.a,vol:p=>p.a**3/(6*Math.sqrt(2)),formuleA:'A = √3 × a²',formuleV:'V = a³ / (6√2)',desc:'a=arête'},
+{id:'octa',name:'Octaèdre',type:'octa',params:[{k:'a',label:'Arête a',def:3,min:1,max:8}],aire:p=>2*Math.sqrt(3)*p.a*p.a,vol:p=>Math.sqrt(2)/3*p.a**3,formuleA:'A = 2√3 × a²',formuleV:'V = (√2/3) × a³',desc:'a=arête'},
+{id:'tore',name:'Tore',type:'torus',params:[{k:'R',label:'Grand rayon R',def:4,min:2,max:8},{k:'r',label:'Petit rayon r',def:1.5,min:0.5,max:3}],aire:p=>4*Math.PI*Math.PI*p.R*p.r,vol:p=>2*Math.PI*Math.PI*p.R*p.r*p.r,formuleA:'A = 4π² × R × r',formuleV:'V = 2π² × R × r²',desc:'R=grand rayon, r=petit rayon'},
+{id:'demi',name:'Demi-sphère',type:'sphere',params:[{k:'r',label:'Rayon r',def:3,min:1,max:8}],aire:p=>3*Math.PI*p.r*p.r,vol:p=>2/3*Math.PI*p.r**3,formuleA:'A = 3πr²',formuleV:'V = 2/3 × π × r³',desc:'r=rayon'},
+];
+const shapes2d=[
+{id:'carre',name:'Carré',params:[{k:'c',label:'Côté c',def:4,min:1,max:10}],aire:p=>p.c*p.c,per:p=>4*p.c,fA:'A = c²',fP:'P = 4×c',svg:(p)=>`<rect x="${70-p.c*8}" y="${70-p.c*8}" width="${p.c*16}" height="${p.c*16}" fill="#7c3aed" stroke="#fff"/>`},
+{id:'rect',name:'Rectangle',params:[{k:'L',label:'Longueur L',def:6,min:1,max:10},{k:'l',label:'Largeur l',def:3,min:1,max:10}],aire:p=>p.L*p.l,per:p=>2*(p.L+p.l),fA:'A = L × l',fP:'P = 2×(L+l)',svg:(p)=>`<rect x="${110-p.L*10}" y="${70-p.l*10}" width="${p.L*20}" height="${p.l*20}" fill="#06b6d4" stroke="#fff"/>`},
+{id:'tri',name:'Triangle',params:[{k:'b',label:'Base b',def:6,min:1,max:10},{k:'h',label:'Hauteur h',def:4,min:1,max:10}],aire:p=>p.b*p.h/2,per:p=>p.b+p.h+Math.sqrt(p.b*p.b+p.h*p.h),fA:'A = (b×h)/2',fP:'P = a+b+c',svg:(p)=>`<polygon points="110,20 190,120 30,120" fill="#f59e0b" stroke="#fff"/>`},
+{id:'cercle',name:'Cercle',params:[{k:'r',label:'Rayon r',def:3,min:1,max:6}],aire:p=>Math.PI*p.r*p.r,per:p=>2*Math.PI*p.r,fA:'A = π × r²',fP:'P = 2 × π × r',svg:(p)=>`<circle cx="110" cy="70" r="${p.r*12}" fill="#ec4899" stroke="#fff"/>`},
+{id:'trapeze',name:'Trapèze',params:[{k:'B',label:'Grande base B',def:8,min:1,max:10},{k:'b',label:'Petite base b',def:4,min:1,max:10},{k:'h',label:'Hauteur h',def:4,min:1,max:10}],aire:p=>(p.B+p.b)*p.h/2,per:p=>p.B+p.b+2*p.h,fA:'A = (B+b)×h /2',fP:'P = somme des côtés',svg:(p)=>`<polygon points="40,120 180,120 150,40 70,40" fill="#10b981" stroke="#fff"/>`},
+{id:'losange',name:'Losange',params:[{k:'D',label:'Grande diagonale D',def:8,min:1,max:10},{k:'d',label:'Petite diagonale d',def:5,min:1,max:10}],aire:p=>p.D*p.d/2,per:p=>4*Math.sqrt((p.D/2)**2+(p.d/2)**2),fA:'A = (D×d)/2',fP:'P = 4 × côté',svg:(p)=>`<polygon points="110,10 190,70 110,130 30,70" fill="#8b5cf6" stroke="#fff"/>`},
+{id:'ellipse',name:'Ellipse',params:[{k:'a',label:'Demi-grand axe a',def:5,min:1,max:8},{k:'b',label:'Demi-petit axe b',def:3,min:1,max:8}],aire:p=>Math.PI*p.a*p.b,per:p=>2*Math.PI*Math.sqrt((p.a*p.a+p.b*p.b)/2),fA:'A = π × a × b',fP:'P ≈ 2π√((a²+b²)/2)',svg:(p)=>`<ellipse cx="110" cy="70" rx="${p.a*14}" ry="${p.b*14}" fill="#06b6d4" stroke="#fff"/>`},
+{id:'hexa',name:'Hexagone régulier',params:[{k:'c',label:'Côté c',def:3,min:1,max:6}],aire:p=>3*Math.sqrt(3)/2*p.c*p.c,per:p=>6*p.c,fA:'A = (3√3/2)×c²',fP:'P = 6×c',svg:(p)=>`<polygon points="110,15 155,45 155,95 110,125 65,95 65,45" fill="#f97316" stroke="#fff"/>`},
+];
+let vals={};
+function render(){
+ let c=document.getElementById('view3d');c.innerHTML='';
+ shapes3d.forEach(s=>{
+  if(!vals[s.id]){vals[s.id]={};s.params.forEach(p=>vals[s.id][p.k]=p.def);}
+  let v=vals[s.id];
+  c.innerHTML+=`<div class="card" data-name="${s.name.toLowerCase()}"><span class="badge">3D</span><h3>${s.name}</h3><p>${s.desc}</p><div class="canvasBox" id="cv-${s.id}"></div><div class="formula"><b>Aire :</b> ${s.formuleA}<br><b>Volume :</b> ${s.formuleV}</div>${s.params.map(p=>`<label>${p.label} = <b>${v[p.k]} ${UNIT}</b></label><input type="range" min="${p.min}" max="${p.max}" step="0.5" value="${v[p.k]}" oninput="vals['${s.id}']['${p.k}']=parseFloat(this.value);render();">`).join('')}<div class="result">Aire = ${s.aire(v).toFixed(2)} ${UNIT}²<br>Volume = ${s.vol(v).toFixed(2)} ${UNIT}³<div class="detail">Détail : ${s.formuleA} → ${s.aire(v).toFixed(2)} | ${s.formuleV} → ${s.vol(v).toFixed(2)}</div></div></div>`;
+ });
+ let c2=document.getElementById('view2d');c2.innerHTML='';
+ shapes2d.forEach(s=>{
+  if(!vals[s.id]){vals[s.id]={};s.params.forEach(p=>vals[s.id][p.k]=p.def);}
+  let v=vals[s.id];
+  c2.innerHTML+=`<div class="card" data-name="${s.name.toLowerCase()}"><span class="badge" style="background:#06b6d4">2D</span><h3>${s.name}</h3><svg viewBox="0 0 220 140">${s.svg(v)}</svg><div class="formula"><b>Aire :</b> ${s.fA}<br><b>Périmètre :</b> ${s.fP}</div>${s.params.map(p=>`<label>${p.label} = <b>${v[p.k]} ${UNIT}</b></label><input type="range" min="${p.min}" max="${p.max}" step="0.5" value="${v[p.k]}" oninput="vals['${s.id}']['${p.k}']=parseFloat(this.value);render();">`).join('')}<div class="result">Aire = ${s.aire(v).toFixed(2)} ${UNIT}²<br>Périmètre = ${s.per(v).toFixed(2)} ${UNIT}</div></div>`;
+ });
+ setTimeout(init3D,80);
+}
+function init3D(){
+ shapes3d.forEach(s=>{
+  let el=document.getElementById('cv-'+s.id);if(!el||el.dataset.done)return;el.dataset.done='1';
+  let scene=new THREE.Scene();let cam=new THREE.PerspectiveCamera(45,el.clientWidth/el.clientHeight,0.1,100);cam.position.set(3,2.5,5);
+  let ren=new THREE.WebGLRenderer({antialias:true});ren.setSize(el.clientWidth,220);el.appendChild(ren.domElement);
+  let light=new THREE.AmbientLight(0xffffff,0.8);scene.add(light);let dl=new THREE.DirectionalLight(0xffffff,0.8);dl.position.set(3,5,4);scene.add(dl);
+  let geo;let v=vals[s.id];
+  if(s.type==='cube')geo=new THREE.BoxGeometry(1.6,1.6,1.6);else if(s.type==='box')geo=new THREE.BoxGeometry(2,1.2,1);else if(s.type==='sphere')geo=new THREE.SphereGeometry(1.2,32,32);else if(s.type==='cylinder')geo=new THREE.CylinderGeometry(0.9,0.9,1.8,32);else if(s.type==='cone')geo=new THREE.ConeGeometry(1,1.8,32);else if(s.type==='pyramid')geo=new THREE.ConeGeometry(1.2,1.8,4);else if(s.type==='prism')geo=new THREE.CylinderGeometry(1,1,1.8,3);else if(s.type==='tetra')geo=new THREE.TetrahedronGeometry(1.4);else if(s.type==='octa')geo=new THREE.OctahedronGeometry(1.3);else if(s.type==='torus')geo=new THREE.TorusGeometry(1,0.45,16,50);else geo=new THREE.BoxGeometry(1.5,1.5,1.5);
+  let mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x7c3aed,roughness:0.3,metalness:0.2}));scene.add(mesh);
+  let edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0xffffff}));mesh.add(edges);
+  let drag=false,px=0,py=0;ren.domElement.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY});window.addEventListener('pointermove',e=>{if(!drag)return;mesh.rotation.y+=(e.clientX-px)*0.01;mesh.rotation.x+=(e.clientY-py)*0.01;px=e.clientX;py=e.clientY});window.addEventListener('pointerup',()=>drag=false);
+  (function anim(){requestAnimationFrame(anim);if(!drag)mesh.rotation.y+=0.008;ren.render(scene,cam);})();
+ });
+}
+let quiz=[
+{q:'Volume d’un cube de 3 cm ?',o:['9 cm³','27 cm³','18 cm³','6 cm³'],a:1},
+{q:'Aire d’un cercle de rayon 2 cm ?',o:['4π cm²','2π cm²','8π cm²','π cm²'],a:0},
+{q:'Volume d’une sphère de rayon 3 cm ?',o:['36π cm³','9π cm³','27π cm³','12π cm³'],a:0},
+{q:'Aire d’un carré de côté 5 cm ?',o:['10 cm²','20 cm²','25 cm²','15 cm²'],a:2},
+{q:'Volume d’un cylindre r=2, h=5 ?',o:['10π','20π','40π','5π'],a:1},
+{q:'Aire d’un triangle base 6, hauteur 4 ?',o:['24','12','10','20'],a:1},
+{q:'Périmètre d’un rectangle 4 × 6 ?',o:['10','20','24','12'],a:1},
+{q:'Volume d’un cône r=3, h=6 ?',o:['18π','54π','36π','9π'],a:0},
+{q:'Aire d’un trapèze B=8, b=4, h=3 ?',o:['18','36','12','24'],a:0},
+{q:'Volume d’une pyramide base 9, h=6 ?',o:['54','18','27','36'],a:1},
+];
+let qi=0,score=0;
+function nextQ(){qi=(qi+1)%quiz.length;showQ();}
+function showQ(){let q=quiz[qi];document.getElementById('quizBox').innerHTML=`<h3>Question ${qi+1} / ${quiz.length}</h3><p style="font-size:18px">${q.q}</p>${q.o.map((o,i)=>`<button class="opt" onclick="checkQ(${i},this)">${o}</button>`).join('')}<p id="qFeed"></p>`;}
+function checkQ(i,btn){let q=quiz[qi];if(i===q.a){score++;btn.style.background='#065f46';document.getElementById('qFeed').textContent='✅ Bravo !';}else{btn.style.background='#991b1b';document.getElementById('qFeed').textContent='❌ Mauvaise réponse. Bonne réponse : '+q.o[q.a];}document.getElementById('score').textContent=score;document.getElementById('totalQ').textContent=quiz.length;}
+render();showQ();
+</script></body></html>
