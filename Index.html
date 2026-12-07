@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23facc15'/%3E%3Ctext x='50' y='68' font-size='60' text-anchor='middle'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electricite Pro - Toutes les Formules</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+header{background:#1e293b;padding:12px 12px 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;z-index:100}.logo{width:46px;height:46px;min-width:46px;background:#facc15;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 2px 8px rgba(0,0,0,0.4);border:2px solid #000}header .htitle{display:flex;align-items:center;gap:10px}header .htitle h1{font-size:22px}header .htitle{text-align:left}header .htitle h1{font-size:22px}header .htitle p{font-size:12px}
+header h1{margin:0;font-size:24px;color:#facc15}header p{margin:4px 0 0;color:#94a3b8;font-size:13px}
+.subs{display:flex;gap:8px;overflow:auto;padding:0 12px 12px;background:#0f172a;position:sticky;top:128px;z-index:99}
+.subs button{white-space:nowrap;border:1px solid #334155;padding:8px 12px;border-radius:999px;background:transparent;color:#cbd5e1;cursor:pointer}
+.subs button.active{background:#facc15;color:#000;font-weight:700}
+.search{padding:12px;background:#0f172a;position:sticky;top:68px;z-index:99}.search input{width:100%;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:16px}
+main{padding:0 12px 40px;max-width:900px;margin:auto}
+.card{background:#fff;color:#111827;border-radius:16px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 4px}.cat{font-size:12px;font-weight:800;color:#b45309;text-transform:uppercase}
+.formula{background:#fef9c3;padding:10px;border-radius:10px;text-align:center;font-size:20px;font-weight:800;margin:10px 0}
+.desc{color:#4b5563;font-size:14px}.legend{background:#f1f5f9;border-left:4px solid #f59e0b;padding:10px;border-radius:8px;margin-top:10px;font-size:13px;line-height:1.6;color:#334155}.legend b{color:#92400e}.legend span{display:block}body.light .legend{background:#fef3c7;color:#334155}
+label{display:block;margin-top:10px;font-size:13px;font-weight:700}input[type=number]{width:100%;padding:11px;border:1px solid #d1d5db;border-radius:10px;font-size:16px;margin-top:4px}
+.btns{display:flex;gap:8px;margin-top:12px}.btns button{flex:1;padding:12px;border:0;border-radius:10px;font-weight:800;cursor:pointer}
+.calc{background:#111827;color:#fff}.clear{background:#fee2e2}
+.result{display:none;background:#ecfdf5;border:2px solid #10b981;border-radius:12px;padding:12px;margin-top:12px}
+.result b{font-size:20px}.detail{white-space:pre-wrap;font-family:monospace;font-size:13px;background:#fff;color:#111827;padding:10px;border-radius:8px;margin-top:8px}
+.count{text-align:center;color:#94a3b8;padding:0 0 12px}
+footer{text-align:center;color:#94a3b8;padding:20px;font-size:12px}.mode-btn{margin:0;flex-shrink:0;width:46px;height:46px;border:0;border-radius:50%;background:#facc15;color:#000;cursor:pointer;font-size:22px;display:flex;align-items:center;justify-content:center}body.light{background:#f1f5f9;color:#111827}body.light header{background:#ffffff;color:#111827}body.light header .htitle h1{color:#d97706}body.light header .htitle p{color:#64748b}body.light .search{background:#f1f5f9}body.light .search input{background:#ffffff;color:#111827;border-color:#cbd5e1}body.light .subs{background:#f1f5f9}body.light .subs button{color:#334155;border-color:#cbd5e1;background:#fff}body.light .subs button.active{background:#facc15;color:#000}body.light .count{color:#64748b}body.light footer{color:#64748b}
+</style>
+</head>
+<body>
+<header><div class="htitle"><h1>⚡ Electricite Pro</h1><p>Toutes les formules d'electricite - sans exception</p></div><button class="mode-btn" id="modeBtn" onclick="toggleMode()" title="Changer de theme">🌙</button></header>
+<div class="search"><input id="q" placeholder="Rechercher... ex: triphase, moteur, transformateur, chute de tension" oninput="render()"></div>
+<div class="subs" id="subs"></div>
+<div class="count" id="count"></div>
+<main id="list"></main>
+<footer>Electricite Pro - 100% hors-ligne - Sources : lois d'Ohm, Joule, Boucherot, Faraday, electrotechnique</footer>
+<script>
+var LEGENDS = {"1": "U = Tension en Volts (V) | R = Resistance en Ohms (Ω) | I = Courant en Amperes (A)", "2": "I = Courant en Amperes (A) | U = Tension en Volts (V) | R = Resistance en Ohms (Ω)", "3": "R = Resistance en Ohms (Ω) | U = Tension en Volts (V) | I = Courant en Amperes (A)", "4": "P = Puissance en Watts (W) | U = Tension en Volts (V) | I = Courant en Amperes (A)", "5": "P = Puissance en Watts (W) | R = Resistance en Ohms (Ω) | I = Courant en Amperes (A)", "6": "P = Puissance en Watts (W) | U = Tension en Volts (V) | R = Resistance en Ohms (Ω)", "7": "E = Energie en kWh | P = Puissance en kW | t = Temps en heures (h)", "8": "E = Energie en Joules (J) | P = Puissance en Watts (W) | t = Temps en secondes (s)", "9": "W = Energie / Chaleur en Joules (J) | R = Resistance (Ω) | I = Courant (A) | t = Temps en secondes (s)", "10": "R = Resistance en Ohms (Ω) | rho = Resistivite en ohm.mm2/m (Cuivre 0,0175 - Alu 0,028) | L = Longueur en metres (m) | S = Section en mm2", "11": "R = Resistance a chaud (Ω) | R0 = Resistance a froid (Ω) | alpha = Coefficient de temperature (Cuivre 0,00393) | dT = Variation de temperature en degC", "12": "G = Conductance en Siemens (S) | R = Resistance en Ohms (Ω)", "13": "Req = Resistance equivalente (Ω) | R1, R2, R3 = Resistances en Ohms (Ω)", "14": "Req = Resistance equivalente (Ω) | R1, R2 = Resistances en Ohms (Ω)", "15": "U2 = Tension de sortie (V) | U = Tension d'entree (V) | R1, R2 = Resistances (Ω)", "16": "Q = Charge en Coulombs (C) | I = Courant en Amperes (A) | t = Temps en secondes (s)", "17": "Cout = en monnaie | E = Energie en kWh | Prix = Prix d'1 kWh", "18": "T = Periode en secondes (s) | f = Frequence en Hertz (Hz)", "19": "omega = Pulsation en rad/s | f = Frequence en Hertz (Hz) | pi = 3,1416", "20": "Veff = Tension efficace en Volts (V) | Vmax = Tension maximale / crete en Volts (V)", "21": "Vmax = Tension maximale / crete (V) | Veff = Tension efficace (V)", "22": "XL = Reactance inductive en Ohms (Ω) | f = Frequence (Hz) | L = Inductance en Henry (H)", "23": "XC = Reactance capacitive en Ohms (Ω) | f = Frequence (Hz) | C = Capacite en Farad (F)", "24": "Z = Impedance en Ohms (Ω) | R = Resistance (Ω) | X = Reactance (Ω)", "25": "Z = Impedance en Ohms (Ω) | U = Tension (V) | I = Courant (A)", "26": "P = Puissance active en Watts (W) | U = Tension (V) | I = Courant (A) | cos phi = Facteur de puissance", "27": "Q = Puissance reactive en VAR | U = Tension (V) | I = Courant (A) | sin phi = Sinus de l'angle", "28": "S = Puissance apparente en VA | U = Tension (V) | I = Courant (A)", "29": "cos phi = Facteur de puissance (sans unite) | P = Puissance active (W) | S = Puissance apparente (VA)", "30": "S = Puissance apparente (VA) | P = Puissance active (W) | Q = Puissance reactive (VAR)", "31": "I = Courant en Amperes (A) | P = Puissance active (W) | U = Tension (V) | cos phi = Facteur de puissance", "32": "Qc = Puissance a compenser en kVAR | P = Puissance active en kW | tan phi1 = Avant compensation | tan phi2 = Apres compensation (objectif)", "33": "C = Capacite en Farad (F) | Qc = Puissance reactive a compenser en VAR | f = Frequence (Hz) | U = Tension (V)", "34": "P = Puissance active en Watts (W) | U = Tension entre phases (V) | I = Courant de ligne (A) | cos phi = Facteur de puissance | racine3 = 1,732", "35": "Q = Puissance reactive en VAR | U = Tension entre phases (V) | I = Courant de ligne (A) | sin phi = Sinus de l'angle", "36": "S = Puissance apparente en VA | U = Tension entre phases (V) | I = Courant de ligne (A) | racine3 = 1,732", "37": "I = Courant de ligne en Amperes (A) | P = Puissance active en Watts (W) | U = Tension entre phases (V) | cos phi = Facteur de puissance", "38": "V = Tension phase-neutre en Volts (V) | U = Tension entre phases en Volts (V)", "39": "U = Tension entre phases (V) | V = Tension phase-neutre (V)", "40": "Ptot = Puissance totale (W) | P1, P2, P3 = Puissances de chaque phase (W)", "41": "eta = Rendement (sans unite, x100 = %) | Pu = Puissance utile (W) | Pa = Puissance absorbee (W)", "42": "Ns = Vitesse synchrone en tr/min | f = Frequence (Hz) | p = Nombre de poles", "43": "g = Glissement (sans unite, x100 = %) | Ns = Vitesse synchrone (tr/min) | n = Vitesse rotor (tr/min)", "44": "n = Vitesse rotor en tr/min | Ns = Vitesse synchrone (tr/min) | g = Glissement en decimal (ex 0,04 = 4%)", "45": "I = Courant moteur en Amperes (A) | P = Puissance en Watts (W) | U = Tension (V) | cos phi = Facteur de puissance | eta = Rendement", "46": "C = Couple en N.m | P = Puissance en Watts (W) | omega = Vitesse angulaire en rad/s | n = Vitesse en tr/min", "47": "P = Puissance mecanique en Watts (W) | C = Couple en N.m | omega = Vitesse angulaire en rad/s | n = Vitesse en tr/min", "48": "omega = Vitesse angulaire en rad/s | n = Vitesse en tr/min | pi = 3,1416", "49": "CV = Chevaux vapeur | kW = Kilowatts", "50": "kW = Kilowatts | CV = Chevaux vapeur", "51": "m = Rapport de transformation (sans unite) | U1 = Tension primaire (V) | U2 = Tension secondaire (V) | N1, N2 = Nombre de spires", "52": "U2 = Tension secondaire (V) | U1 = Tension primaire (V) | N1, N2 = Nombre de spires primaire / secondaire", "53": "I2 = Courant secondaire (A) | I1 = Courant primaire (A) | N1, N2 = Nombre de spires", "54": "E = Force electromotrice en Volts (V) | f = Frequence (Hz) | N = Nombre de spires | Phi = Flux max en Weber (Wb)", "55": "kVA = Puissance apparente en kVA | U = Tension (V) | I = Courant (A)", "56": "kVA = Puissance apparente en kVA | U = Tension entre phases (V) | I = Courant de ligne (A) | racine3 = 1,732", "57": "eta = Rendement (x100 = %) | P2 = Puissance de sortie (W) | P1 = Puissance d'entree (W)", "58": "C = Capacite en Farad (F) | Q = Charge en Coulombs (C) | V = Tension en Volts (V)", "59": "Q = Charge en Coulombs (C) | C = Capacite en Farad (F) | V = Tension en Volts (V)", "60": "W = Energie en Joules (J) | C = Capacite en Farad (F) | V = Tension en Volts (V)", "61": "Ceq = Capacite equivalente | C1, C2 = Capacites", "62": "Ceq = Capacite equivalente | C1, C2 = Capacites", "63": "L = Inductance en Henry (H) | N = Nombre de spires | Phi = Flux en Weber (Wb) | I = Courant en Amperes (A)", "64": "W = Energie en Joules (J) | L = Inductance en Henry (H) | I = Courant en Amperes (A)", "65": "f0 = Frequence de resonance en Hertz (Hz) | L = Inductance (H) | C = Capacite (F) | pi = 3,1416", "66": "dU = Chute de tension en Volts (V) | rho = Resistivite (Cuivre 0,0175) | L = Longueur en metres (m) | I = Courant (A) | S = Section en mm2", "67": "dU = Chute de tension (V) | rho = Resistivite | L = Longueur (m) | I = Courant (A) | cos phi = Facteur de puissance | S = Section (mm2)", "68": "S = Section en mm2 | rho = Resistivite | L = Longueur (m) | I = Courant (A) | dU = Chute de tension max autorisee (V)", "69": "Phi = Flux magnetique en Weber (Wb) | B = Induction en Tesla (T) | S = Surface en m2", "70": "F = Force en Newtons (N) | B = Induction en Tesla (T) | I = Courant (A) | L = Longueur du conducteur (m)", "71": "e = FEM induite en Volts (V) | N = Nombre de spires | dPhi = Variation de flux (Wb) | dt = Duree (s)", "72": "E = FEM en Volts (V) | p = Paires de poles | N = Nombre de conducteurs | Phi = Flux (Wb) | n = Vitesse (tr/min) | a = Nombre de voies d'enroulement", "73": "C = Couple en N.m | P = Puissance (W) | omega = Vitesse angulaire (rad/s) | n = Vitesse (tr/min)", "74": "U = Tension aux bornes (V) | E = FEM (V) | R = Resistance d'induit (Ω) | I = Courant (A)", "75": "In = Calibre du disjoncteur (A) | Ib = Courant d'emploi / Courant reel (A)", "76": "Flux = Flux lumineux en lumens (lm) | E = Eclairement en lux (lx) | S = Surface en m2", "77": "Nb = Nombre de lampes | Flux total = en lumens | Flux lampe = Flux d'une lampe en lumens", "78": "Ah = Capacite en Amperes-heure | I = Courant (A) | t = Temps (h)", "79": "Wh = Energie en Watt-heure | U = Tension (V) | Ah = Capacite (Ah)", "80": "t = Temps de decharge en heures (h) | Ah = Capacite (Ah) | I = Courant de decharge (A)"};
+var DATA = [
+{id:1,sub:"Bases DC",name:"Loi d'Ohm - Tension U = R x I",formula:"U = R x I",desc:"Trouver la tension",labels:["R (ohm)", "I (A)"],vals:[10, 2]},
+{id:2,sub:"Bases DC",name:"Loi d'Ohm - Courant I = U / R",formula:"I = U / R",desc:"Trouver le courant",labels:["U (V)", "R (ohm)"],vals:[230, 46]},
+{id:3,sub:"Bases DC",name:"Loi d'Ohm - Resistance R = U / I",formula:"R = U / I",desc:"Trouver la resistance",labels:["U (V)", "I (A)"],vals:[230, 10]},
+{id:4,sub:"Bases DC",name:"Puissance DC P = U x I",formula:"P = U x I",desc:"",labels:["U (V)", "I (A)"],vals:[230, 10]},
+{id:5,sub:"Bases DC",name:"Puissance P = R x I2",formula:"P = R x I2",desc:"Joule",labels:["R (ohm)", "I (A)"],vals:[10, 5]},
+{id:6,sub:"Bases DC",name:"Puissance P = U2 / R",formula:"P = U2 / R",desc:"",labels:["U (V)", "R (ohm)"],vals:[230, 53]},
+{id:7,sub:"Bases DC",name:"Energie E = P x t",formula:"E = P x t",desc:"t en heures -> kWh",labels:["P (kW)", "t (h)"],vals:[2, 3]},
+{id:8,sub:"Bases DC",name:"Energie en Joules E = P x t (s)",formula:"E = P x t",desc:"t en secondes",labels:["P (W)", "t (s)"],vals:[1000, 3600]},
+{id:9,sub:"Bases DC",name:"Loi de Joule W = R x I2 x t",formula:"W = R x I2 x t",desc:"Chaleur degagee, t en s",labels:["R (ohm)", "I (A)", "t (s)"],vals:[10, 5, 60]},
+{id:10,sub:"Bases DC",name:"Resistivite R = rho x L / S",formula:"R = rho x L / S",desc:"rho Cuivre = 0,0175 | Alu = 0,028",labels:["rho (ohm.mm2/m)", "L (m)", "S (mm2)"],vals:[0.0175, 100, 10]},
+{id:11,sub:"Bases DC",name:"Resistance avec temperature R = R0 x (1 + alpha x dT)",formula:"R = R0 x (1 + alpha x dT)",desc:"alpha Cuivre = 0,00393",labels:["R0 (ohm)", "alpha", "dT (degC)"],vals:[10, 0.00393, 50]},
+{id:12,sub:"Bases DC",name:"Conductance G = 1 / R",formula:"G = 1 / R",desc:"En Siemens",labels:["R (ohm)"],vals:[20]},
+{id:13,sub:"Bases DC",name:"Resistances en serie Req = R1+R2+R3",formula:"Req = R1 + R2 + R3",desc:"",labels:["R1", "R2", "R3"],vals:[10, 20, 30]},
+{id:14,sub:"Bases DC",name:"Resistances en parallele 1/Req = 1/R1+1/R2",formula:"1/Req = 1/R1 + 1/R2",desc:"2 resistances",labels:["R1", "R2"],vals:[10, 20]},
+{id:15,sub:"Bases DC",name:"Diviseur de tension U2 = U x R2/(R1+R2)",formula:"U2 = U x R2 / (R1+R2)",desc:"",labels:["U (V)", "R1", "R2"],vals:[12, 1000, 2000]},
+{id:16,sub:"Bases DC",name:"Charge electrique Q = I x t",formula:"Q = I x t",desc:"t en secondes -> Coulombs",labels:["I (A)", "t (s)"],vals:[2, 60]},
+{id:17,sub:"Bases DC",name:"Cout electricite = E(kWh) x prix",formula:"Cout = E x prix",desc:"Facture",labels:["E (kWh)", "Prix par kWh"],vals:[150, 0.2]},
+{id:18,sub:"AC Monophase",name:"Frequence / Periode T = 1 / f",formula:"T = 1 / f",desc:"",labels:["f (Hz)"],vals:[50]},
+{id:19,sub:"AC Monophase",name:"Pulsation omega = 2 x pi x f",formula:"omega = 2 x pi x f",desc:"",labels:["f (Hz)"],vals:[50]},
+{id:20,sub:"AC Monophase",name:"Valeur efficace Veff = Vmax / racine2",formula:"Veff = Vmax / 1,414",desc:"",labels:["Vmax (V)"],vals:[325]},
+{id:21,sub:"AC Monophase",name:"Valeur max Vmax = Veff x racine2",formula:"Vmax = Veff x 1,414",desc:"",labels:["Veff (V)"],vals:[230]},
+{id:22,sub:"AC Monophase",name:"Reactance inductive XL = 2 x pi x f x L",formula:"XL = 2 x pi x f x L",desc:"L en Henry",labels:["f (Hz)", "L (H)"],vals:[50, 0.1]},
+{id:23,sub:"AC Monophase",name:"Reactance capacitive XC = 1 / (2 x pi x f x C)",formula:"XC = 1 / (2 x pi x f x C)",desc:"C en Farad",labels:["f (Hz)", "C (F)"],vals:[50, 0.0001]},
+{id:24,sub:"AC Monophase",name:"Impedance Z = racine(R2 + X2)",formula:"Z = racine(R2 + X2)",desc:"",labels:["R (ohm)", "X (ohm)"],vals:[30, 40]},
+{id:25,sub:"AC Monophase",name:"Impedance Z = U / I (AC)",formula:"Z = U / I",desc:"",labels:["U (V)", "I (A)"],vals:[230, 10]},
+{id:26,sub:"AC Monophase",name:"Puissance active P = U x I x cos phi",formula:"P = U x I x cos phi",desc:"Monophase",labels:["U (V)", "I (A)", "cos phi"],vals:[230, 10, 0.8]},
+{id:27,sub:"AC Monophase",name:"Puissance reactive Q = U x I x sin phi",formula:"Q = U x I x sin phi",desc:"",labels:["U (V)", "I (A)", "sin phi"],vals:[230, 10, 0.6]},
+{id:28,sub:"AC Monophase",name:"Puissance apparente S = U x I",formula:"S = U x I",desc:"Monophase",labels:["U (V)", "I (A)"],vals:[230, 10]},
+{id:29,sub:"AC Monophase",name:"Facteur de puissance cos phi = P / S",formula:"cos phi = P / S",desc:"",labels:["P (W)", "S (VA)"],vals:[1840, 2300]},
+{id:30,sub:"AC Monophase",name:"Triangle puissances S = racine(P2+Q2)",formula:"S = racine(P2 + Q2)",desc:"",labels:["P (W)", "Q (VAR)"],vals:[1840, 1380]},
+{id:31,sub:"AC Monophase",name:"Courant monophase I = P / (U x cos phi)",formula:"I = P / (U x cos phi)",desc:"",labels:["P (W)", "U (V)", "cos phi"],vals:[2300, 230, 0.8]},
+{id:32,sub:"AC Monophase",name:"Compensation Qc = P x (tan phi1 - tan phi2)",formula:"Qc = P x (tan phi1 - tan phi2)",desc:"Correction facteur puissance",labels:["P (kW)", "tan phi1", "tan phi2"],vals:[100, 0.75, 0.33]},
+{id:33,sub:"AC Monophase",name:"Capacite de compensation C = Qc / (2 x pi x f x U2)",formula:"C = Qc / (2 x pi x f x U2)",desc:"Qc en VAR, U en V",labels:["Qc (VAR)", "f (Hz)", "U (V)"],vals:[10000, 50, 400]},
+{id:34,sub:"Triphase",name:"Puissance active triphasee P = racine3 x U x I x cos phi",formula:"P = 1,732 x U x I x cos phi",desc:"U entre phases",labels:["U (V)", "I (A)", "cos phi"],vals:[400, 20, 0.85]},
+{id:35,sub:"Triphase",name:"Puissance reactive triphasee Q = racine3 x U x I x sin phi",formula:"Q = 1,732 x U x I x sin phi",desc:"",labels:["U (V)", "I (A)", "sin phi"],vals:[400, 20, 0.53]},
+{id:36,sub:"Triphase",name:"Puissance apparente triphasee S = racine3 x U x I",formula:"S = 1,732 x U x I",desc:"",labels:["U (V)", "I (A)"],vals:[400, 20]},
+{id:37,sub:"Triphase",name:"Courant triphase I = P / (racine3 x U x cos phi)",formula:"I = P / (1,732 x U x cos phi)",desc:"P en W",labels:["P (W)", "U (V)", "cos phi"],vals:[11000, 400, 0.85]},
+{id:38,sub:"Triphase",name:"Tension etoile V = U / racine3",formula:"V = U / 1,732",desc:"U = entre phases, V = phase-neutre",labels:["U (V)"],vals:[400]},
+{id:39,sub:"Triphase",name:"Tension triangle U = V x racine3",formula:"U = V x 1,732",desc:"",labels:["V (V)"],vals:[230]},
+{id:40,sub:"Triphase",name:"Boucherot - Puissance totale Ptot = P1+P2+P3",formula:"Ptot = P1 + P2 + P3",desc:"",labels:["P1", "P2", "P3"],vals:[1000, 2000, 3000]},
+{id:41,sub:"Triphase",name:"Rendement eta = Pu / Pa",formula:"eta = Pu / Pa",desc:"x100 pour %",labels:["Pu (W)", "Pa (W)"],vals:[9000, 10000]},
+{id:42,sub:"Moteurs",name:"Vitesse synchrone Ns = 120 x f / p (p = nb poles)",formula:"Ns = 120 x f / p",desc:"ou Ns = 60 x f / paires de poles",labels:["f (Hz)", "Nb poles"],vals:[50, 4]},
+{id:43,sub:"Moteurs",name:"Glissement g = (Ns - n) / Ns",formula:"g = (Ns - n) / Ns",desc:"x100 pour %",labels:["Ns (tr/min)", "n (tr/min)"],vals:[1500, 1440]},
+{id:44,sub:"Moteurs",name:"Vitesse rotor n = Ns x (1 - g)",formula:"n = Ns x (1 - g)",desc:"g en decimal (ex 0,04)",labels:["Ns", "g"],vals:[1500, 0.04]},
+{id:45,sub:"Moteurs",name:"Courant moteur tri I = P / (racine3 x U x cos phi x eta)",formula:"I = P / (1,732 x U x cos phi x eta)",desc:"P en W",labels:["P (W)", "U (V)", "cos phi", "eta"],vals:[5500, 400, 0.85, 0.9]},
+{id:46,sub:"Moteurs",name:"Couple moteur C = P / omega",formula:"C = P / omega",desc:"omega = 2 x pi x n / 60",labels:["P (W)", "n (tr/min)"],vals:[5500, 1440]},
+{id:47,sub:"Moteurs",name:"Puissance mecanique P = C x omega",formula:"P = C x omega",desc:"",labels:["C (N.m)", "n (tr/min)"],vals:[36.5, 1440]},
+{id:48,sub:"Moteurs",name:"Vitesse angulaire omega = 2 x pi x n / 60",formula:"omega = 2 x pi x n / 60",desc:"",labels:["n (tr/min)"],vals:[1440]},
+{id:49,sub:"Moteurs",name:"Puissance kW vers CV : CV = kW x 1,36",formula:"CV = kW x 1,36",desc:"",labels:["kW"],vals:[5.5]},
+{id:50,sub:"Moteurs",name:"Puissance CV vers kW : kW = CV x 0,736",formula:"kW = CV x 0,736",desc:"",labels:["CV"],vals:[7.5]},
+{id:51,sub:"Transformateurs",name:"Rapport transformation m = N2/N1 = U2/U1",formula:"m = U2 / U1",desc:"",labels:["U1 (V)", "U2 (V)"],vals:[20000, 400]},
+{id:52,sub:"Transformateurs",name:"Tension secondaire U2 = U1 x N2/N1",formula:"U2 = U1 x N2 / N1",desc:"",labels:["U1", "N1", "N2"],vals:[400, 100, 50]},
+{id:53,sub:"Transformateurs",name:"Courant secondaire I2 = I1 x N1/N2",formula:"I2 = I1 x N1 / N2",desc:"",labels:["I1 (A)", "N1", "N2"],vals:[10, 100, 50]},
+{id:54,sub:"Transformateurs",name:"FEM E = 4,44 x f x N x Phi_max",formula:"E = 4,44 x f x N x Phi",desc:"Phi en Weber",labels:["f (Hz)", "N", "Phi (Wb)"],vals:[50, 100, 0.02]},
+{id:55,sub:"Transformateurs",name:"kVA monophase = U x I / 1000",formula:"kVA = U x I / 1000",desc:"",labels:["U (V)", "I (A)"],vals:[230, 43.5]},
+{id:56,sub:"Transformateurs",name:"kVA triphase = racine3 x U x I / 1000",formula:"kVA = 1,732 x U x I / 1000",desc:"",labels:["U (V)", "I (A)"],vals:[400, 144]},
+{id:57,sub:"Transformateurs",name:"Rendement transfo eta = P2 / P1",formula:"eta = P2 / P1",desc:"",labels:["P2", "P1"],vals:[9500, 10000]},
+{id:58,sub:"Condensateurs",name:"Capacite C = Q / V",formula:"C = Q / V",desc:"Q en Coulombs, V en Volts",labels:["Q (C)", "V (V)"],vals:[0.001, 10]},
+{id:59,sub:"Condensateurs",name:"Charge condensateur Q = C x V",formula:"Q = C x V",desc:"C en Farad",labels:["C (F)", "V (V)"],vals:[0.0001, 230]},
+{id:60,sub:"Condensateurs",name:"Energie condensateur W = 1/2 x C x V2",formula:"W = 1/2 x C x V2",desc:"",labels:["C (F)", "V (V)"],vals:[0.0001, 230]},
+{id:61,sub:"Condensateurs",name:"Condensateurs en parallele Ceq = C1+C2",formula:"Ceq = C1 + C2",desc:"C en microF",labels:["C1", "C2"],vals:[10, 20]},
+{id:62,sub:"Condensateurs",name:"Condensateurs en serie 1/Ceq = 1/C1+1/C2",formula:"1/Ceq = 1/C1 + 1/C2",desc:"",labels:["C1", "C2"],vals:[10, 20]},
+{id:63,sub:"Inductances",name:"Inductance L = N x Phi / I",formula:"L = N x Phi / I",desc:"Phi en Weber",labels:["N", "Phi (Wb)", "I (A)"],vals:[100, 0.01, 2]},
+{id:64,sub:"Inductances",name:"Energie inductance W = 1/2 x L x I2",formula:"W = 1/2 x L x I2",desc:"",labels:["L (H)", "I (A)"],vals:[0.5, 4]},
+{id:65,sub:"Inductances",name:"Frequence de resonance f0 = 1 / (2 x pi x racine(L x C))",formula:"f0 = 1 / (2 x pi x racine(L x C))",desc:"L en H, C en F",labels:["L (H)", "C (F)"],vals:[0.001, 1e-06]},
+{id:66,sub:"Cables / Chute",name:"Chute tension mono dU = 2 x rho x L x I / S",formula:"dU = 2 x rho x L x I / S",desc:"rho Cuivre 0,0175",labels:["rho", "L (m)", "I (A)", "S (mm2)"],vals:[0.0175, 50, 20, 6]},
+{id:67,sub:"Cables / Chute",name:"Chute tension tri dU = racine3 x rho x L x I x cos phi / S",formula:"dU = 1,732 x rho x L x I x cos phi / S",desc:"",labels:["rho", "L", "I", "cos phi", "S"],vals:[0.0175, 50, 20, 0.85, 6]},
+{id:68,sub:"Cables / Chute",name:"Section cable S = rho x L x I / dU (mono, aller simple)",formula:"S = rho x L x I / dU",desc:"Pour aller-retour x2",labels:["rho", "L", "I", "dU max"],vals:[0.0175, 50, 20, 6.9]},
+{id:69,sub:"Magnetisme",name:"Flux magnetique Phi = B x S",formula:"Phi = B x S",desc:"B en Tesla, S en m2",labels:["B (T)", "S (m2)"],vals:[1.2, 0.01]},
+{id:70,sub:"Magnetisme",name:"Force de Laplace F = B x I x L",formula:"F = B x I x L",desc:"Conducteur perpendiculaire",labels:["B (T)", "I (A)", "L (m)"],vals:[0.5, 10, 0.2]},
+{id:71,sub:"Magnetisme",name:"FEM induite e = - N x dPhi/dt",formula:"e = N x dPhi / dt",desc:"Signe - = loi de Lenz",labels:["N", "dPhi (Wb)", "dt (s)"],vals:[100, 0.01, 0.02]},
+{id:72,sub:"Machines CC",name:"FEM machine CC E = (p x N x Phi x n) / (60 x a)",formula:"E = p x N x Phi x n / (60 x a)",desc:"Simplifiee",labels:["p", "N", "Phi", "n", "a"],vals:[2, 100, 0.02, 1500, 2]},
+{id:73,sub:"Machines CC",name:"Couple machine CC C = P / omega",formula:"C = P / omega",desc:"",labels:["P (W)", "n (tr/min)"],vals:[5000, 1500]},
+{id:74,sub:"Machines CC",name:"Tension moteur CC U = E + R x I",formula:"U = E + R x I",desc:"",labels:["E (V)", "R (ohm)", "I (A)"],vals:[200, 0.5, 20]},
+{id:75,sub:"Protection",name:"Calibre disjoncteur : In >= Ib",formula:"Choisir In juste au-dessus de Ib",desc:"Ib = courant d'emploi",labels:["Ib (A)"],vals:[18.5]},
+{id:76,sub:"Eclairage",name:"Flux lumineux total = Eclairement x Surface",formula:"Flux = E x S",desc:"E en lux, S en m2",labels:["E (lux)", "S (m2)"],vals:[300, 20]},
+{id:77,sub:"Eclairage",name:"Nombre de lampes = Flux total / Flux par lampe",formula:"Nb = Flux total / Flux lampe",desc:"",labels:["Flux total", "Flux lampe"],vals:[6000, 1500]},
+{id:78,sub:"Batteries",name:"Capacite batterie Ah = I x t",formula:"Ah = I x t",desc:"t en heures",labels:["I (A)", "t (h)"],vals:[10, 5]},
+{id:79,sub:"Batteries",name:"Energie batterie Wh = U x Ah",formula:"Wh = U x Ah",desc:"",labels:["U (V)", "Ah"],vals:[12, 100]},
+{id:80,sub:"Batteries",name:"Temps de decharge t = Capacite / I",formula:"t = Ah / I",desc:"",labels:["Ah", "I (A)"],vals:[100, 10]},
+];
+var curSub = "Tout";
+function doCalc(id, vals){
+if(id===1){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(2)+' V',detail:'U = '+v[0]+' x '+v[1]+' = '+y.toFixed(2)+' V'};}
+if(id===2){var v=vals; var y=v[0]/v[1]; return {res:y.toFixed(2)+' A',detail:'I = '+v[0]+' / '+v[1]+' = '+y.toFixed(2)+' A'};}
+if(id===3){var v=vals; var y=v[0]/v[1]; return {res:y.toFixed(2)+' ohm',detail:'R = '+v[0]+' / '+v[1]+' = '+y.toFixed(2)+' ohm'};}
+if(id===4){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' W = '+(y/1000).toFixed(2)+' kW',detail:'P = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' W'};}
+if(id===5){var v=vals; var y=v[0]*v[1]*v[1]; return {res:y.toFixed(0)+' W',detail:'P = '+v[0]+' x '+v[1]+'2 = '+y.toFixed(0)+' W'};}
+if(id===6){var v=vals; var y=v[0]*v[0]/v[1]; return {res:y.toFixed(0)+' W',detail:'P = '+v[0]+'2 / '+v[1]+' = '+y.toFixed(0)+' W'};}
+if(id===7){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(2)+' kWh = '+(y*1000).toFixed(0)+' Wh',detail:'E = '+v[0]+' x '+v[1]+' = '+y.toFixed(2)+' kWh'};}
+if(id===8){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' J = '+(y/3600000).toFixed(2)+' kWh',detail:'E = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' J'};}
+if(id===9){var v=vals; var y=v[0]*v[1]*v[1]*v[2]; return {res:y.toFixed(0)+' J',detail:'W = '+v[0]+' x '+v[1]+'2 x '+v[2]+' = '+y.toFixed(0)+' J'};}
+if(id===10){var v=vals; var y=v[0]*v[1]/v[2]; return {res:y.toFixed(3)+' ohm',detail:'R = '+v[0]+' x '+v[1]+' / '+v[2]+' = '+y.toFixed(3)+' ohm'};}
+if(id===11){var v=vals; var y=v[0]*(1+v[1]*v[2]); return {res:y.toFixed(2)+' ohm',detail:'R = '+v[0]+' x (1 + '+v[1]+' x '+v[2]+') = '+y.toFixed(2)+' ohm'};}
+if(id===12){var v=vals; var y=1/v[0]; return {res:y.toFixed(4)+' S',detail:'G = 1 / '+v[0]+' = '+y.toFixed(4)+' S'};}
+if(id===13){var v=vals; var y=v[0]+v[1]+v[2]; return {res:y.toFixed(2)+' ohm',detail:'Req = '+v[0]+' + '+v[1]+' + '+v[2]+' = '+y.toFixed(2)+' ohm'};}
+if(id===14){var v=vals; var y=1/(1/v[0]+1/v[1]); return {res:y.toFixed(2)+' ohm',detail:'1/Req = 1/'+v[0]+' + 1/'+v[1]+' = '+(1/v[0]+1/v[1]).toFixed(4)+' | Req = '+y.toFixed(2)+' ohm'};}
+if(id===15){var v=vals; var y=v[0]*v[2]/(v[1]+v[2]); return {res:y.toFixed(2)+' V',detail:'U2 = '+v[0]+' x '+v[2]+' / ('+v[1]+'+'+v[2]+') = '+y.toFixed(2)+' V'};}
+if(id===16){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' C',detail:'Q = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' C'};}
+if(id===17){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(2)+' (monnaie)',detail:'Cout = '+v[0]+' x '+v[1]+' = '+y.toFixed(2)};}
+if(id===18){var v=vals; var y=1/v[0]; return {res:(y*1000).toFixed(2)+' ms',detail:'T = 1 / '+v[0]+' = '+y.toFixed(4)+' s = '+(y*1000).toFixed(2)+' ms'};}
+if(id===19){var v=vals; var y=2*Math.PI*v[0]; return {res:y.toFixed(2)+' rad/s',detail:'omega = 2 x 3,1416 x '+v[0]+' = '+y.toFixed(2)+' rad/s'};}
+if(id===20){var v=vals; var y=v[0]/Math.SQRT2; return {res:y.toFixed(1)+' V',detail:'Veff = '+v[0]+' / 1,414 = '+y.toFixed(1)+' V'};}
+if(id===21){var v=vals; var y=v[0]*Math.SQRT2; return {res:y.toFixed(1)+' V',detail:'Vmax = '+v[0]+' x 1,414 = '+y.toFixed(1)+' V'};}
+if(id===22){var v=vals; var y=2*Math.PI*v[0]*v[1]; return {res:y.toFixed(2)+' ohm',detail:'XL = 2 x 3,1416 x '+v[0]+' x '+v[1]+' = '+y.toFixed(2)+' ohm'};}
+if(id===23){var v=vals; var y=1/(2*Math.PI*v[0]*v[1]); return {res:y.toFixed(2)+' ohm',detail:'XC = 1 / (2 x 3,1416 x '+v[0]+' x '+v[1]+') = '+y.toFixed(2)+' ohm'};}
+if(id===24){var v=vals; var y=Math.sqrt(v[0]*v[0]+v[1]*v[1]); return {res:y.toFixed(2)+' ohm',detail:'Z = racine('+v[0]+'2 + '+v[1]+'2) = racine('+(v[0]*v[0]+v[1]*v[1])+') = '+y.toFixed(2)+' ohm'};}
+if(id===25){var v=vals; var y=v[0]/v[1]; return {res:y.toFixed(2)+' ohm',detail:'Z = '+v[0]+' / '+v[1]+' = '+y.toFixed(2)+' ohm'};}
+if(id===26){var v=vals; var y=v[0]*v[1]*v[2]; return {res:y.toFixed(0)+' W = '+(y/1000).toFixed(2)+' kW',detail:'P = '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(0)+' W'};}
+if(id===27){var v=vals; var y=v[0]*v[1]*v[2]; return {res:y.toFixed(0)+' VAR',detail:'Q = '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(0)+' VAR'};}
+if(id===28){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' VA = '+(y/1000).toFixed(2)+' kVA',detail:'S = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' VA'};}
+if(id===29){var v=vals; var y=v[0]/v[1]; return {res:y.toFixed(3),detail:'cos phi = '+v[0]+' / '+v[1]+' = '+y.toFixed(3)+' | angle = '+(Math.acos(y)*180/Math.PI).toFixed(1)+' deg'};}
+if(id===30){var v=vals; var y=Math.sqrt(v[0]*v[0]+v[1]*v[1]); return {res:y.toFixed(0)+' VA',detail:'S = racine('+v[0]+'2 + '+v[1]+'2) = '+y.toFixed(0)+' VA'};}
+if(id===31){var v=vals; var y=v[0]/(v[1]*v[2]); return {res:y.toFixed(2)+' A',detail:'I = '+v[0]+' / ('+v[1]+' x '+v[2]+') = '+y.toFixed(2)+' A'};}
+if(id===32){var v=vals; var y=v[0]*(v[1]-v[2]); return {res:y.toFixed(2)+' kVAR',detail:'Qc = '+v[0]+' x ('+v[1]+' - '+v[2]+') = '+y.toFixed(2)+' kVAR'};}
+if(id===33){var v=vals; var y=v[0]/(2*Math.PI*v[1]*v[2]*v[2]); return {res:(y*1000000).toFixed(1)+' microF',detail:'C = '+v[0]+' / (2 x 3,1416 x '+v[1]+' x '+v[2]+'2) = '+(y*1000000).toFixed(1)+' microF'};}
+if(id===34){var v=vals; var y=Math.sqrt(3)*v[0]*v[1]*v[2]; return {res:y.toFixed(0)+' W = '+(y/1000).toFixed(2)+' kW',detail:'P = 1,732 x '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(0)+' W'};}
+if(id===35){var v=vals; var y=Math.sqrt(3)*v[0]*v[1]*v[2]; return {res:y.toFixed(0)+' VAR',detail:'Q = 1,732 x '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(0)+' VAR'};}
+if(id===36){var v=vals; var y=Math.sqrt(3)*v[0]*v[1]; return {res:y.toFixed(0)+' VA = '+(y/1000).toFixed(2)+' kVA',detail:'S = 1,732 x '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' VA'};}
+if(id===37){var v=vals; var y=v[0]/(Math.sqrt(3)*v[1]*v[2]); return {res:y.toFixed(2)+' A',detail:'I = '+v[0]+' / (1,732 x '+v[1]+' x '+v[2]+') = '+y.toFixed(2)+' A'};}
+if(id===38){var v=vals; var y=v[0]/Math.sqrt(3); return {res:y.toFixed(1)+' V',detail:'V = '+v[0]+' / 1,732 = '+y.toFixed(1)+' V'};}
+if(id===39){var v=vals; var y=v[0]*Math.sqrt(3); return {res:y.toFixed(1)+' V',detail:'U = '+v[0]+' x 1,732 = '+y.toFixed(1)+' V'};}
+if(id===40){var v=vals; var y=v[0]+v[1]+v[2]; return {res:y.toFixed(0)+' W',detail:'Ptot = '+v[0]+' + '+v[1]+' + '+v[2]+' = '+y.toFixed(0)+' W'};}
+if(id===41){var v=vals; var y=v[0]/v[1]; return {res:(y*100).toFixed(1)+' %',detail:'eta = '+v[0]+' / '+v[1]+' = '+y.toFixed(3)+' = '+(y*100).toFixed(1)+' %'};}
+if(id===42){var v=vals; var y=120*v[0]/v[1]; return {res:y.toFixed(0)+' tr/min',detail:'Ns = 120 x '+v[0]+' / '+v[1]+' = '+y.toFixed(0)+' tr/min'};}
+if(id===43){var v=vals; var y=(v[0]-v[1])/v[0]; return {res:(y*100).toFixed(2)+' %',detail:'g = ('+v[0]+' - '+v[1]+') / '+v[0]+' = '+y.toFixed(4)+' = '+(y*100).toFixed(2)+' %'};}
+if(id===44){var v=vals; var y=v[0]*(1-v[1]); return {res:y.toFixed(0)+' tr/min',detail:'n = '+v[0]+' x (1 - '+v[1]+') = '+y.toFixed(0)+' tr/min'};}
+if(id===45){var v=vals; var y=v[0]/(Math.sqrt(3)*v[1]*v[2]*v[3]); return {res:y.toFixed(2)+' A',detail:'I = '+v[0]+' / (1,732 x '+v[1]+' x '+v[2]+' x '+v[3]+') = '+y.toFixed(2)+' A'};}
+if(id===46){var v=vals; var om=2*Math.PI*v[1]/60; var y=v[0]/om; return {res:y.toFixed(2)+' N.m',detail:'omega = 2 x 3,1416 x '+v[1]+' / 60 = '+om.toFixed(2)+' rad/s | C = '+v[0]+' / '+om.toFixed(2)+' = '+y.toFixed(2)+' N.m'};}
+if(id===47){var v=vals; var om=2*Math.PI*v[1]/60; var y=v[0]*om; return {res:y.toFixed(0)+' W = '+(y/1000).toFixed(2)+' kW',detail:'omega = '+om.toFixed(2)+' rad/s | P = '+v[0]+' x '+om.toFixed(2)+' = '+y.toFixed(0)+' W'};}
+if(id===48){var v=vals; var y=2*Math.PI*v[0]/60; return {res:y.toFixed(2)+' rad/s',detail:'omega = 2 x 3,1416 x '+v[0]+' / 60 = '+y.toFixed(2)+' rad/s'};}
+if(id===49){var v=vals; var y=v[0]*1.36; return {res:y.toFixed(2)+' CV',detail:'CV = '+v[0]+' x 1,36 = '+y.toFixed(2)+' CV'};}
+if(id===50){var v=vals; var y=v[0]*0.736; return {res:y.toFixed(2)+' kW',detail:'kW = '+v[0]+' x 0,736 = '+y.toFixed(2)+' kW'};}
+if(id===51){var v=vals; var y=v[1]/v[0]; return {res:y.toFixed(4),detail:'m = '+v[1]+' / '+v[0]+' = '+y.toFixed(4)};}
+if(id===52){var v=vals; var y=v[0]*v[2]/v[1]; return {res:y.toFixed(1)+' V',detail:'U2 = '+v[0]+' x '+v[2]+' / '+v[1]+' = '+y.toFixed(1)+' V'};}
+if(id===53){var v=vals; var y=v[0]*v[1]/v[2]; return {res:y.toFixed(2)+' A',detail:'I2 = '+v[0]+' x '+v[1]+' / '+v[2]+' = '+y.toFixed(2)+' A'};}
+if(id===54){var v=vals; var y=4.44*v[0]*v[1]*v[2]; return {res:y.toFixed(1)+' V',detail:'E = 4,44 x '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(1)+' V'};}
+if(id===55){var v=vals; var y=v[0]*v[1]/1000; return {res:y.toFixed(2)+' kVA',detail:'kVA = '+v[0]+' x '+v[1]+' / 1000 = '+y.toFixed(2)+' kVA'};}
+if(id===56){var v=vals; var y=Math.sqrt(3)*v[0]*v[1]/1000; return {res:y.toFixed(2)+' kVA',detail:'kVA = 1,732 x '+v[0]+' x '+v[1]+' / 1000 = '+y.toFixed(2)+' kVA'};}
+if(id===57){var v=vals; var y=v[0]/v[1]; return {res:(y*100).toFixed(1)+' %',detail:'eta = '+v[0]+' / '+v[1]+' = '+(y*100).toFixed(1)+' %'};}
+if(id===58){var v=vals; var y=v[0]/v[1]; return {res:(y*1000000).toFixed(1)+' microF',detail:'C = '+v[0]+' / '+v[1]+' = '+(y*1000000).toFixed(1)+' microF'};}
+if(id===59){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(4)+' C',detail:'Q = '+v[0]+' x '+v[1]+' = '+y.toFixed(4)+' C'};}
+if(id===60){var v=vals; var y=0.5*v[0]*v[1]*v[1]; return {res:y.toFixed(2)+' J',detail:'W = 0,5 x '+v[0]+' x '+v[1]+'2 = '+y.toFixed(2)+' J'};}
+if(id===61){var v=vals; var y=v[0]+v[1]; return {res:y.toFixed(1)+' microF',detail:'Ceq = '+v[0]+' + '+v[1]+' = '+y.toFixed(1)+' microF'};}
+if(id===62){var v=vals; var y=1/(1/v[0]+1/v[1]); return {res:y.toFixed(2)+' microF',detail:'1/Ceq = 1/'+v[0]+' + 1/'+v[1]+' | Ceq = '+y.toFixed(2)+' microF'};}
+if(id===63){var v=vals; var y=v[0]*v[1]/v[2]; return {res:y.toFixed(2)+' H',detail:'L = '+v[0]+' x '+v[1]+' / '+v[2]+' = '+y.toFixed(2)+' H'};}
+if(id===64){var v=vals; var y=0.5*v[0]*v[1]*v[1]; return {res:y.toFixed(2)+' J',detail:'W = 0,5 x '+v[0]+' x '+v[1]+'2 = '+y.toFixed(2)+' J'};}
+if(id===65){var v=vals; var y=1/(2*Math.PI*Math.sqrt(v[0]*v[1])); return {res:y.toFixed(0)+' Hz',detail:'f0 = 1 / (2 x 3,1416 x racine('+v[0]+' x '+v[1]+')) = '+y.toFixed(0)+' Hz'};}
+if(id===66){var v=vals; var y=2*v[0]*v[1]*v[2]/v[3]; return {res:y.toFixed(2)+' V = '+(y/230*100).toFixed(2)+' % de 230V',detail:'dU = 2 x '+v[0]+' x '+v[1]+' x '+v[2]+' / '+v[3]+' = '+y.toFixed(2)+' V'};}
+if(id===67){var v=vals; var y=Math.sqrt(3)*v[0]*v[1]*v[2]*v[3]/v[4]; return {res:y.toFixed(2)+' V = '+(y/400*100).toFixed(2)+' % de 400V',detail:'dU = 1,732 x '+v[0]+' x '+v[1]+' x '+v[2]+' x '+v[3]+' / '+v[4]+' = '+y.toFixed(2)+' V'};}
+if(id===68){var v=vals; var y=v[0]*v[1]*v[2]/v[3]; return {res:y.toFixed(2)+' mm2',detail:'S = '+v[0]+' x '+v[1]+' x '+v[2]+' / '+v[3]+' = '+y.toFixed(2)+' mm2'};}
+if(id===69){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(4)+' Wb',detail:'Phi = '+v[0]+' x '+v[1]+' = '+y.toFixed(4)+' Wb'};}
+if(id===70){var v=vals; var y=v[0]*v[1]*v[2]; return {res:y.toFixed(2)+' N',detail:'F = '+v[0]+' x '+v[1]+' x '+v[2]+' = '+y.toFixed(2)+' N'};}
+if(id===71){var v=vals; var y=v[0]*v[1]/v[2]; return {res:y.toFixed(1)+' V',detail:'e = '+v[0]+' x '+v[1]+' / '+v[2]+' = '+y.toFixed(1)+' V'};}
+if(id===72){var v=vals; var y=v[0]*v[1]*v[2]*v[3]/(60*v[4]); return {res:y.toFixed(1)+' V',detail:'E = '+v[0]+' x '+v[1]+' x '+v[2]+' x '+v[3]+' / (60 x '+v[4]+') = '+y.toFixed(1)+' V'};}
+if(id===73){var v=vals; var om=2*Math.PI*v[1]/60; var y=v[0]/om; return {res:y.toFixed(2)+' N.m',detail:'omega = '+om.toFixed(2)+' | C = '+v[0]+' / '+om.toFixed(2)+' = '+y.toFixed(2)+' N.m'};}
+if(id===74){var v=vals; var y=v[0]+v[1]*v[2]; return {res:y.toFixed(1)+' V',detail:'U = '+v[0]+' + '+v[1]+' x '+v[2]+' = '+y.toFixed(1)+' V'};}
+if(id===75){var v=vals; var y=Math.ceil(v[0]); return {res:'Choisir In = '+y+' A ou calibre superieur normalise (20A, 25A...)',detail:'Ib = '+v[0]+' A | Il faut In >= Ib | Calibre normalise suivant : 20A si Ib <= 20A'};}
+if(id===76){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' lumens',detail:'Flux = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' lumens'};}
+if(id===77){var v=vals; var y=Math.ceil(v[0]/v[1]); return {res:y+' lampes',detail:'Nb = '+v[0]+' / '+v[1]+' = '+(v[0]/v[1]).toFixed(2)+' -> arrondi a '+y+' lampes'};}
+if(id===78){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(1)+' Ah',detail:'Ah = '+v[0]+' x '+v[1]+' = '+y.toFixed(1)+' Ah'};}
+if(id===79){var v=vals; var y=v[0]*v[1]; return {res:y.toFixed(0)+' Wh = '+(y/1000).toFixed(2)+' kWh',detail:'Wh = '+v[0]+' x '+v[1]+' = '+y.toFixed(0)+' Wh'};}
+if(id===80){var v=vals; var y=v[0]/v[1]; return {res:y.toFixed(2)+' h',detail:'t = '+v[0]+' / '+v[1]+' = '+y.toFixed(2)+' h'};}
+return {res:"-",detail:""};
+}
+function renderSubs(){
+  var subs=["Tout"];
+  for(var i=0;i<DATA.length;i++){if(subs.indexOf(DATA[i].sub)===-1){subs.push(DATA[i].sub);}}
+  var s="";
+  for(var k=0;k<subs.length;k++){var sub=subs[k]; if(sub===curSub){s+='<button class="active" onclick="setSub(\''+sub+'\')">'+sub+' ('+DATA.filter(function(d){return d.sub===sub;}).length+')</button>';}else{s+='<button onclick="setSub(\''+sub+'\')">'+sub+' ('+DATA.filter(function(d){return d.sub===sub;}).length+')</button>';}}
+  document.getElementById("subs").innerHTML=s;
+}
+function setSub(s){curSub=s;render();}
+function render(){
+  renderSubs();
+  var q=document.getElementById("q").value.toLowerCase();
+  var html=""; var count=0;
+  for(var i=0;i<DATA.length;i++){
+    var d=DATA[i];
+    if(curSub!=="Tout" && d.sub!==curSub){continue;}
+    if(q!=="" && d.name.toLowerCase().indexOf(q)===-1 && d.sub.toLowerCase().indexOf(q)===-1 && d.formula.toLowerCase().indexOf(q)===-1){continue;}
+    count++;
+    html+='<div class="card"><div class="cat">Electricite - '+d.sub+'</div><h3>'+d.name+'</h3><div class="formula">'+d.formula+'</div><div class="desc">'+d.desc+'</div>'; if(LEGENDS[d.id]){var parts=LEGENDS[d.id].split(' | '); var lg='<div class="legend"><b>Legende - ce que veut dire chaque lettre :</b>'; for(var li=0;li<parts.length;li++){lg+='<span>• '+parts[li]+'</span>';} lg+='</div>'; html+=lg;}
+    for(var fi=0;fi<d.labels.length;fi++){html+='<label>'+d.labels[fi]+'</label><input type="number" id="f'+d.id+'_'+fi+'" value="'+d.vals[fi]+'">';}
+    html+='<div class="btns"><button class="calc" onclick="calc('+d.id+')">Calculer</button><button class="clear" onclick="clearRes('+d.id+')">Effacer</button></div><div class="result" id="r'+d.id+'"></div></div>';
+  }
+  if(count===0){html+="<p style='color:white;text-align:center'>Aucune formule.</p>";}
+  document.getElementById("list").innerHTML=html;
+  document.getElementById("count").innerHTML=count+" formules affichees / "+DATA.length+" au total";
+}
+function calc(id){
+  var d=null; for(var i=0;i<DATA.length;i++){if(DATA[i].id===id){d=DATA[i];}}
+  var vals=[]; for(var fi=0;fi<d.labels.length;fi++){vals.push(parseFloat(document.getElementById("f"+id+"_"+fi).value));}
+  for(var k=0;k<vals.length;k++){if(isNaN(vals[k])){alert("Remplis tous les champs avec des chiffres");return;}}
+  var out=doCalc(id, vals);
+  var el=document.getElementById("r"+id); el.style.display="block";
+  el.innerHTML="<b>Resultat : "+out.res+"</b><div class='detail'>"+out.detail+"</div>";
+}
+function clearRes(id){var el=document.getElementById("r"+id); el.style.display="none"; el.innerHTML="";}
+var isDark=true;
+function toggleMode(){isDark=!isDark; if(isDark){document.body.classList.remove('light'); document.getElementById('modeBtn').innerHTML='🌙';} else{document.body.classList.add('light'); document.getElementById('modeBtn').innerHTML='☀️';}}
+render();
+</script>
+</body>
+</html>
