@@ -1,61 +1,86 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/png;base64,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"><title>Planning 3 personnes - Jour / Nuit</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#17202a">
+<title>Planning 3 personnes - Jour / Nuit</title>
 <style>
 *{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f5f0;color:#17202a;padding:16px}
-h1{font-family:Georgia,serif;font-size:26px;margin:0 0 4px} p.sub{color:#68727d;margin:0 0 16px}
+h1{font-family:Georgia,serif;font-size:26px;margin:0} p.sub{color:#68727d;margin:4px 0 16px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .card{background:#fff;border:1px solid #d9d6cc;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 8px 28px rgba(23,32,42,.07)}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px} input{width:100%;padding:10px;border:1px solid #d9d6cc;border-radius:8px;font-size:16px}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 button{padding:10px 14px;border-radius:8px;border:1px solid #d9d6cc;background:#fff;cursor:pointer;font-weight:700} button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
 table{width:100%;border-collapse:collapse;background:#fff} th,td{border:1px solid #d9d6cc;padding:10px;text-align:left;vertical-align:top} th{background:#17202a;color:#fff;position:sticky;top:0}
 td.jour{background:#dbeafe} td.nuit{background:#f3e4ff;font-weight:700} td.repos{background:#e9e9e6}
-.small{color:#68727d;font-size:13px;margin-top:8px} .wrap{overflow:auto}
+.small{color:#68727d;font-size:13px;margin-top:8px} .wrap{overflow:auto} .hidden{display:none}
+.p-row{display:flex;gap:8px;margin-bottom:8px} .p-row input{flex:1} .p-row button{flex:0 0 44px}
+.err{color:#b91c1c;font-weight:700;font-size:13px}
 @media(max-width:600px){.grid{grid-template-columns:1fr} th,td{padding:8px;font-size:14px}}
-</style></head>
-<body>
-<h1>Planning 3 personnes</h1><p class="sub">2 de jour, l'un des deux continue la nuit</p>
+</style></head><body>
+<div class="top"><div><h1>Planning personnels</h1><p class="sub">Jour / Nuit - rotation</p></div><button id="btnParam">⚙️ Paramètres</button></div>
+<div class="card hidden" id="paramCard">
+<h3 style="margin:0 0 10px">Paramètres</h3>
+<label>Personnels gardes</label><div id="plist"></div>
+<button id="addP">+ Ajouter un personnel</button>
+<div class="grid2"><div><label>Nombre qui travaille le JOUR</label><input id="nbJour" type="number" min="1" value="2"></div>
+<div><label>Nombre qui continue la NUIT</label><input id="nbNuit" type="number" min="1" value="1"></div></div>
+<p class="err" id="paramErr"></p>
+<div style="margin-top:10px;display:flex;gap:8px"><button class="primary" id="applyParam">Appliquer</button><button id="closeParam">Fermer</button></div>
+<p class="small">La nuit est toujours prise dans l'équipe de jour. Le reste est en Repos.</p>
+</div>
 <div class="card">
-<div class="grid">
-<div><label>Personnel 1</label><input id="p1" value="Nestor"></div>
-<div><label>Personnel 2</label><input id="p2" value="Jean de Dieu"></div>
-<div><label>Personnel 3</label><input id="p3" value="Arthur"></div>
-</div>
-<div class="grid2">
-<div><label>Début</label><input id="debut" type="date" value="2026-12-08"></div>
-<div><label>Fin</label><input id="fin" type="date" value="2026-12-21"></div>
-</div>
-<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-<button id="prev">◀ Semaine précédente</button>
-<button id="next">Semaine suivante ▶</button>
-<button class="primary" id="today">Aujourd'hui</button>
-</div>
-<p class="small" id="msg"></p>
-</div>
-<div class="card"><div class="wrap"><table>
-<thead><tr><th>Date</th><th>Jour</th><th>Nuit</th><th>Repos</th></tr></thead>
-<tbody id="tbody"></tbody></table></div>
-<p class="small">Le 1er jour commence toujours par Personnel 1 + Personnel 2, Nuit = Personnel 1. Puis ça tourne sur 3 jours.</p></div>
+<div class="grid" id="mainNames"></div>
+<div class="grid2"><div><label>Début</label><input id="debut" type="date" value="2026-12-08"></div><div><label>Fin</label><input id="fin" type="date" value="2026-12-21"></div></div>
+<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button id="prev">◀ Semaine précédente</button><button id="next">Semaine suivante ▶</button><button class="primary" id="today">Aujourd'hui</button></div>
+<p class="small" id="msg"></p></div>
+<div class="card"><div class="wrap"><table><thead><tr><th>Date</th><th>Jour</th><th>Nuit</th><th>Repos</th></tr></thead><tbody id="tbody"></tbody></table></div>
+<p class="small" id="legende"></p></div>
 <script>
+var names=["Nestor","Jean de Dieu","Arthur"];
+var nbJour=2, nbNuit=1;
 function fmt(d){return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
-function render(){
- var names=[document.getElementById('p1').value.trim()||'Personnel 1',document.getElementById('p2').value.trim()||'Personnel 2',document.getElementById('p3').value.trim()||'Personnel 3'];
+function renderMain(){
+ var c=document.getElementById('mainNames'); c.innerHTML='';
+ names.forEach(function(n,i){ var d=document.createElement('div'); d.innerHTML='<label>Personnel '+(i+1)+'</label><input data-i="'+i+'" value="'+n.replace(/"/g,'')+'">'; c.appendChild(d); });
+ c.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('input',function(){ names[+inp.dataset.i]=inp.value.trim()||('Personnel '+(+inp.dataset.i+1)); renderTable(); }); });
+}
+function renderParam(){
+ var p=document.getElementById('plist'); p.innerHTML='';
+ names.forEach(function(n,i){ var r=document.createElement('div'); r.className='p-row'; r.innerHTML='<input data-i="'+i+'" value="'+n.replace(/"/g,'')+'"><button data-i="'+i+'">❌</button>'; p.appendChild(r); });
+ p.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('input',function(){ names[+inp.dataset.i]=inp.value.trim()||('Personnel '+(+inp.dataset.i+1)); }); });
+ p.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ if(names.length<=2){ alert('Il faut au moins 2 personnels'); return; } names.splice(+b.dataset.i,1); if(nbJour>names.length) nbJour=names.length; if(nbNuit>nbJour) nbNuit=nbJour; document.getElementById('nbJour').value=nbJour; document.getElementById('nbNuit').value=nbNuit; renderParam(); renderMain(); renderTable(); }; });
+ document.getElementById('nbJour').value=nbJour; document.getElementById('nbNuit').value=nbNuit;
+}
+function renderTable(){
  var deb=new Date(document.getElementById('debut').value); var fin=new Date(document.getElementById('fin').value);
  var tb=document.getElementById('tbody'); var msg=document.getElementById('msg');
  if(isNaN(deb)||isNaN(fin)){msg.textContent='Choisis Début et Fin.';tb.innerHTML='';return;}
- if(fin<deb){msg.textContent='⚠ Fin avant Début : corrige la date de fin.';tb.innerHTML='';return;}
- msg.textContent='';
- // cycle: [ [0,1,0,2], [1,2,1,0], [2,0,2,1] ] => jour indices, nuit index, repos index
- var cycles=[[0,1,0,2],[1,2,1,0],[2,0,2,1]];
- var h=''; var cur=new Date(deb); var i=0;
- while(cur<=fin){ var c=cycles[i%3];
-  h+='<tr><td><b>'+fmt(cur)+'</b></td><td class="jour">'+names[c[0]]+' + '+names[c[1]]+'</td><td class="nuit">🌙 '+names[c[2]]+'</td><td class="repos">'+names[c[3]]+'</td></tr>';
-  cur.setDate(cur.getDate()+1); i++; }
+ if(fin<deb){msg.textContent='⚠ Fin avant Début.';tb.innerHTML='';return;}
+ msg.textContent=''; var h=''; var cur=new Date(deb); var offset=0;
+ while(cur<=fin){
+  var jour=[], nuit=[], repos=[];
+  for(var k=0;k<nbJour;k++){ jour.push(names[(offset+k)%names.length]); }
+  for(var k=0;k<nbNuit;k++){ nuit.push(jour[k]); }
+  names.forEach(function(n){ if(jour.indexOf(n)===-1) repos.push(n); });
+  // Si doublon de nom, repos calculé par indices pour éviter vide
+  if(repos.length===0){ names.forEach(function(n,idx){ var inJour=false; for(var k=0;k<nbJour;k++){ if((offset+k)%names.length===idx) inJour=true; } if(!inJour) repos.push(n); }); }
+  h+='<tr><td><b>'+fmt(cur)+'</b></td><td class="jour">'+jour.join(' + ')+'</td><td class="nuit">🌙 '+nuit.join(' + ')+'</td><td class="repos">'+(repos.join(' + ')||'-')+'</td></tr>';
+  cur.setDate(cur.getDate()+1); offset=(offset+1)%names.length;
+ }
  tb.innerHTML=h;
+ document.getElementById('legende').textContent='Le 1er jour commence par '+names[0]+' en tête de jour. '+nbJour+' de jour, '+nbNuit+' de nuit, les autres en repos. Rotation de 1 chaque jour.';
 }
-['p1','p2','p3','debut','fin'].forEach(function(id){document.getElementById(id).addEventListener('input',render);});
+document.getElementById('btnParam').onclick=function(){ var c=document.getElementById('paramCard'); c.classList.toggle('hidden'); renderParam(); };
+document.getElementById('closeParam').onclick=function(){ document.getElementById('paramCard').classList.add('hidden'); };
+document.getElementById('addP').onclick=function(){ names.push('Personnel '+(names.length+1)); renderParam(); renderMain(); renderTable(); };
+document.getElementById('applyParam').onclick=function(){
+ var j=parseInt(document.getElementById('nbJour').value,10), nn=parseInt(document.getElementById('nbNuit').value,10);
+ var err=document.getElementById('paramErr');
+ if(isNaN(j)||isNaN(nn)||j<1||nn<1||nn>j||j>names.length){ err.textContent='⚠ Vérifie : 1 ≤ Nuit ≤ Jour ≤ nombre de personnels ('+names.length+')'; return; }
+ err.textContent=''; nbJour=j; nbNuit=nn; document.getElementById('paramCard').classList.add('hidden'); renderMain(); renderTable();
+};
+['debut','fin'].forEach(function(id){document.getElementById(id).addEventListener('input',renderTable);});
 document.getElementById('prev').onclick=function(){shift(-7)}; document.getElementById('next').onclick=function(){shift(7)};
-document.getElementById('today').onclick=function(){var t=new Date(); var f=t.toISOString().slice(0,10); document.getElementById('debut').value=f; var e=new Date(t); e.setDate(e.getDate()+13); document.getElementById('fin').value=e.toISOString().slice(0,10); render();};
-function shift(n){var d=document.getElementById('debut'); var f=document.getElementById('fin'); var a=new Date(d.value); a.setDate(a.getDate()+n); var b=new Date(f.value); b.setDate(b.getDate()+n); d.value=a.toISOString().slice(0,10); f.value=b.toISOString().slice(0,10); render();}
-render();
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
+document.getElementById('today').onclick=function(){var t=new Date(); var f=t.toISOString().slice(0,10); document.getElementById('debut').value=f; var e=new Date(t); e.setDate(e.getDate()+13); document.getElementById('fin').value=e.toISOString().slice(0,10); renderTable();};
+function shift(n){var d=document.getElementById('debut'); var f=document.getElementById('fin'); var a=new Date(d.value); a.setDate(a.getDate()+n); var b=new Date(f.value); b.setDate(b.getDate()+n); d.value=a.toISOString().slice(0,10); f.value=b.toISOString().slice(0,10); renderTable();}
+renderMain(); renderParam(); renderTable();
+</script></body></html>
