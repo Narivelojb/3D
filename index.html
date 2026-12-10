@@ -35,31 +35,30 @@ code{background:#0003;padding:2px 6px;border-radius:6px}
 .note{font-size:13px;opacity:.85;line-height:1.5}
 .hidden{display:none}
 .btn-icone{width:42px;height:42px;padding:0;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
-#btnRetour{display:none;background:#dc2626;border-color:#dc2626;color:#fff}
+#btnRetour{display:none;background:rgba(15,23,42,.55);border:1px solid rgba(255,255,255,.25);color:#fff;width:30px;height:30px;padding:0;font-size:16px;border-radius:50%;opacity:.6}
 body.plein-ecran header, body.plein-ecran nav, body.plein-ecran .tools, body.plein-ecran #accueil{display:none !important}
 body.plein-ecran iframe{height:100vh;margin:0;width:100%;border-radius:0}
-body.plein-ecran #btnRetour{display:block;position:fixed;top:10px;left:10px;z-index:99}
+body.plein-ecran #btnRetour{display:flex;align-items:center;justify-content:center;position:fixed;top:8px;left:8px;z-index:99}
 </style>
 </head>
 <body>
 <div id="login">
-<img src="icon.png" style="width:90px;height:90px;border-radius:22px;background:#fff" alt="Fusion 5">
-<h1>Fusion 5</h1>
-<div class="sub">M/V BALTIC TRADER — Conteneur iframe</div>
-<p class="note">Code : <b>1234</b></p>
+<img src="icon.png" style="width:90px;height:90px;border-radius:22px;background:#fff" alt="Fusion">
+<h1>Fusion</h1>
+
 <input id="code" type="password" inputmode="numeric" placeholder="Code">
 <button class="primary" style="width:100%" onclick="entrer()">Entrer</button>
 <p id="err" style="color:#f87171"></p>
 </div>
 <div id="app">
-<button id="btnRetour" onclick="quitterPleinEcran()">← Retour Fusion</button>
+<button id="btnRetour" title="Retour Fusion" aria-label="Retour Fusion" onclick="quitterPleinEcran()">←</button>
 <header>
 <div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Dossier fusion/ à côté de releve/ stock/ maintenance/ PMS/ sonde/</div></div></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn-icone" title="Recharger dur (vider cache)" aria-label="Recharger dur" onclick="rechargerDur()">🔄</button><button class="btn-icone" title="Plein écran dans la fusion" aria-label="Plein écran" onclick="ouvrirPleinEcran()">⛶</button><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn-icone" title="Recharger dur (vider cache)" aria-label="Recharger dur" onclick="rechargerDur()">🔄</button><button class="btn-icone" title="Paramètre — changer le code" aria-label="Paramètre" onclick="changerCode()">⚙️</button><button class="btn-icone" title="Plein écran dans la fusion" aria-label="Plein écran" onclick="ouvrirPleinEcran()">⛶</button><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
 </header>
 <nav id="menu"></nav>
 <div class="tools">
-<span id="etat">Choisis une appli</span>
+<span id="etat" title="Choisis une appli" style="opacity:.35;font-size:14px">↓</span>
 </div>
 <div id="accueil" class="home">
 <h2 style="margin-top:0">Bienvenue dans la fusion des applications, faites vos choix.</h2>
@@ -67,7 +66,8 @@ body.plein-ecran #btnRetour{display:block;position:fixed;top:10px;left:10px;z-in
 <iframe id="vue" class="hidden"></iframe>
 </div>
 <script>
-const CODE="1234";
+let CODE = localStorage.getItem("fusion_code") || "1234"; // Code par défaut d'ouverture : 1234
+function changerCode(){ const ancien = prompt("Code actuel :"); if(ancien === null) return; if(ancien !== CODE){ alert("Code actuel incorrect"); return; } const nouveau = prompt("Nouveau code :"); if(!nouveau) return; if(nouveau.length < 3){ alert("Choisis un code d'au moins 3 chiffres"); return; } CODE = nouveau; localStorage.setItem("fusion_code", nouveau); alert("Code changé"); }
 // Fusion est dans fusion/ , les applis sont à côté -> ../
 const APPLIS=[
  {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
