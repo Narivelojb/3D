@@ -48,7 +48,7 @@ code{background:#0003;padding:2px 6px;border-radius:6px}
 </div>
 <div id="app">
 <header>
-<div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Dossier fusion/ à côté de releve/ stock/ maintenance/ PMS/ sonde/</div></div></div>
+<div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Chaque appli dans son propre dépôt GitHub • Fusion = affichage seulement</div></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
 </header>
 <nav id="menu"></nav>
@@ -59,21 +59,21 @@ code{background:#0003;padding:2px 6px;border-radius:6px}
 </div>
 <div id="accueil" class="home">
 <h2 style="margin-top:0">Ta structure — c'est bien ça</h2>
-<p class="note">Sur ta capture : <code>sonde / releve / budget / maintenance / PMS / stock / fusion</code> sont tous au même niveau.<br>
-Donc le fichier fusion est dans <code>fusion/index.html</code> et pour joindre ses voisines il doit monter d'un cran : <code>../releve/index.html</code>, etc.<br>
-Avec <code>releve/index.html</code> seul, ça ne marchait pas — il cherchait <code>fusion/releve/</code> qui n'existe pas.</p>
+<p class="note">Sur ta capture : <code>fusion</code> est un dépôt à part, à la racine.<br>
+Donc ce fichier est à <code>https://narivelojb.github.io/fusion/</code> et il affiche chaque appli par son adresse complète, par exemple <code>https://narivelojb.github.io/stock/</code>.<br>
+Ne mets pas les applis dans ce dépôt, elles restent chacune dans le leur.</p>
 </div>
 <iframe id="vue" class="hidden"></iframe>
 </div>
 <script>
 const CODE="1234";
-// Fusion est dans fusion/ , les applis sont à côté -> ../
+// Fusion est un dépôt à part, les applis sont dans leurs propres dépôts -> adresses complètes
 const APPLIS=[
- {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
- {nom:"📦 Gestion de stock", url:"../stock/index.html"},
- {nom:"🔧 Maintenance", url:"../maintenance/index.html"},
- {nom:"🗓️ PMS", url:"../PMS/index.html"},
- {nom:"⛽ SONDE GASOIL", url:"../sonde/index.html"},
+ {nom:"📋 Relevé des paramètres", url:"https://narivelojb.github.io/releve/"},
+ {nom:"📦 Gestion de stock", url:"https://narivelojb.github.io/stock/"},
+ {nom:"🔧 Maintenance", url:"https://narivelojb.github.io/maintenance/"},
+ {nom:"🗓️ PMS", url:"https://narivelojb.github.io/PMS/"},
+ {nom:"⛽ SONDE GASOIL", url:"https://narivelojb.github.io/sonde/"},
 ];
 let active=null;
 function entrer(){
