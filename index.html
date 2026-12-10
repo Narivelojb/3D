@@ -1,92 +1,118 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planning 3 personnes - Jour / Nuit</title>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fusion 5 - M/V BALTIC TRADER</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fusion 5">
 <style>
-*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f6f5f0;color:#17202a;padding:16px}
-h1{font-family:Georgia,serif;font-size:26px;margin:0} p.sub{color:#68727d;margin:4px 0 16px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.card{background:#fff;border:1px solid #d9d6cc;border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:0 8px 28px rgba(23,32,42,.07)}
-label{font-size:13px;font-weight:700;display:block;margin-bottom:4px} input{width:100%;padding:10px;border:1px solid #d9d6cc;border-radius:8px;font-size:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.pers-row{display:flex;gap:8px;align-items:flex-end} .pers-row .p-field{flex:1} button.swap{flex:0 0 44px;padding:10px 6px;font-size:18px;background:#17202a;color:#fff;border-color:#17202a} button.swap:active{transform:scale(.95)} .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-button{padding:10px 14px;border-radius:8px;border:1px solid #d9d6cc;background:#fff;cursor:pointer;font-weight:700} button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
-table{width:100%;border-collapse:collapse;background:#fff} th,td{border:1px solid #d9d6cc;padding:10px;text-align:left;vertical-align:top} th{background:#17202a;color:#fff;position:sticky;top:0}
-td.jour{background:#dbeafe} td.nuit{background:#f3e4ff;font-weight:700} td.repos{background:#e9e9e6}
-.small{color:#68727d;font-size:13px;margin-top:8px} .wrap{overflow:auto} .hidden{display:none}
-.p-row{display:flex;gap:8px;margin-bottom:8px} .p-row input{flex:1} .p-row button{flex:0 0 44px}
-.err{color:#b91c1c;font-weight:700;font-size:13px}
-@media(max-width:600px){.grid{grid-template-columns:1fr} th,td{padding:8px;font-size:14px}}
-</style></head><body>
-<div class="top"><div><h1>Planning personnels</h1><p class="sub">Jour / Nuit - rotation</p></div><button id="btnParam">⚙️ Paramètres</button></div>
-<div class="card hidden" id="paramCard">
-<h3 style="margin:0 0 10px">Paramètres</h3>
-<label>Personnels gardes</label><div id="plist"></div>
-<button id="addP">+ Ajouter un personnel</button>
-<div class="grid2"><div><label>Nombre qui travaille le JOUR</label><input id="nbJour" type="number" min="1" value="2"></div>
-<div><label>Nombre qui continue la NUIT</label><input id="nbNuit" type="number" min="1" value="1"></div></div>
-<p class="err" id="paramErr"></p>
-<div style="margin-top:10px;display:flex;gap:8px"><button class="primary" id="applyParam">Appliquer</button><button id="closeParam">Fermer</button></div>
-<p class="small">La nuit est toujours prise dans l'équipe de jour. Le reste est en Repos.</p>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,Arial,sans-serif;background:#0f172a;color:#e2e8f0}
+body.light{background:#f1f5f9;color:#0f172a}
+header{position:sticky;top:0;z-index:10;background:#1e293b;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #334155}
+body.light header{background:#fff;border-color:#cbd5e1}
+h1{font-size:17px;margin:0} .logo{width:44px;height:44px;border-radius:12px;object-fit:cover;background:#fff} .head-left{display:flex;gap:10px;align-items:center} .date-heure{font-size:14px;font-weight:600} .sub{font-size:12px;opacity:.8}
+input,button{padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px}
+body.light input,body.light button{background:#fff;color:#0f172a;border-color:#cbd5e1}
+button{cursor:pointer} button.primary{background:#2563eb;border-color:#2563eb;color:#fff}
+button.active{background:#2563eb;border-color:#2563eb;color:#fff}
+#login{max-width:420px;margin:60px auto;padding:20px;background:#1e293b;border-radius:16px;text-align:center}
+body.light #login{background:#fff}
+#login input{width:100%;text-align:center;font-size:22px;letter-spacing:4px;margin:12px 0}
+#app{display:none}
+nav{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;background:#0f172a;position:sticky;top:58px;z-index:9}
+body.light nav{background:#e2e8f0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px;align-items:center;font-size:13px}
+iframe{width:100%;height:calc(100vh - 190px);border:0;background:#fff;border-radius:12px;margin:0 12px 12px;width:calc(100% - 24px)}
+.home{margin:0 12px 12px;padding:18px;background:#1e293b;border-radius:12px}
+body.light .home{background:#fff}
+code{background:#0003;padding:2px 6px;border-radius:6px}
+.note{font-size:13px;opacity:.85;line-height:1.5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="login">
+<img src="icon.png" style="width:90px;height:90px;border-radius:22px;background:#fff" alt="Fusion 5">
+<h1>Fusion 5</h1>
+<div class="sub">M/V BALTIC TRADER — Conteneur iframe</div>
+<p class="note">Code : <b>1234</b></p>
+<input id="code" type="password" inputmode="numeric" placeholder="Code">
+<button class="primary" style="width:100%" onclick="entrer()">Entrer</button>
+<p id="err" style="color:#f87171"></p>
 </div>
-<div class="card">
-<div class="grid" id="mainNames"></div>
-<div class="grid2"><div><label>Début</label><input id="debut" type="date" value="2026-12-08"></div><div><label>Fin</label><input id="fin" type="date" value="2026-12-21"></div></div>
-<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button id="prev">◀ Semaine précédente</button><button id="next">Semaine suivante ▶</button><button class="primary" id="today">Aujourd'hui</button></div>
-<p class="small" id="msg"></p></div>
-<div class="card"><div class="wrap"><table><thead><tr><th>Date</th><th>Jour</th><th>Nuit</th><th>Repos</th></tr></thead><tbody id="tbody"></tbody></table></div>
-<p class="small" id="legende"></p></div>
+<div id="app">
+<header>
+<div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Dossier fusion/ à côté de releve/ stock/ maintenance/ PMS/ sonde/</div></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
+</header>
+<nav id="menu"></nav>
+<div class="tools">
+<button onclick="rechargerDur()">🔄 Recharger dur (vider cache)</button>
+<button onclick="ouvrirPleinEcran()">⛶ Ouvrir en plein écran</button>
+<span id="etat">Choisis une appli</span>
+</div>
+<div id="accueil" class="home">
+<h2 style="margin-top:0">Ta structure — c'est bien ça</h2>
+<p class="note">Sur ta capture : <code>sonde / releve / budget / maintenance / PMS / stock / fusion</code> sont tous au même niveau.<br>
+Donc le fichier fusion est dans <code>fusion/index.html</code> et pour joindre ses voisines il doit monter d'un cran : <code>../releve/index.html</code>, etc.<br>
+Avec <code>releve/index.html</code> seul, ça ne marchait pas — il cherchait <code>fusion/releve/</code> qui n'existe pas.</p>
+</div>
+<iframe id="vue" class="hidden"></iframe>
+</div>
 <script>
-var names=["Nestor","Jean de Dieu","Arthur"];
-var nbJour=2, nbNuit=1;
-function fmt(d){return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',year:'numeric'});}
-function swapPersonnel(a,b){ var t=names[a]; names[a]=names[b]; names[b]=t; renderMain(); renderParam(); renderTable(); }
-function renderMain(){
- var c=document.getElementById('mainNames'); c.innerHTML=''; c.className='pers-row'; c.style.display='flex';
- names.forEach(function(n,i){
-  var d=document.createElement('div'); d.className='p-field'; d.innerHTML='<label>Personnel '+(i+1)+'</label><input data-i="'+i+'" value="'+n.replace(/"/g,'')+'">'; c.appendChild(d);
-  if(i<names.length-1){ var sw=document.createElement('button'); sw.className='swap'; sw.title='Échanger Personnel '+(i+1)+' et Personnel '+(i+2); sw.textContent='⇄'; sw.onclick=function(){ swapPersonnel(i,i+1); }; c.appendChild(sw); }
- });
- c.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('input',function(){ names[+inp.dataset.i]=inp.value.trim()||('Personnel '+(+inp.dataset.i+1)); renderTable(); }); });
+const CODE="1234";
+// Fusion est dans fusion/ , les applis sont à côté -> ../
+const APPLIS=[
+ {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
+ {nom:"📦 Gestion de stock", url:"../stock/index.html"},
+ {nom:"🔧 Maintenance", url:"../maintenance/index.html"},
+ {nom:"🗓️ PMS", url:"../PMS/index.html"},
+ {nom:"⛽ SONDE GASOIL", url:"../sonde/index.html"},
+];
+let active=null;
+function entrer(){
+ if(document.getElementById('code').value===CODE){
+   document.getElementById('login').style.display='none';
+   document.getElementById('app').style.display='block';
+   construireMenu();
+ } else document.getElementById('err').textContent="Code incorrect";
 }
-function renderParam(){
- var p=document.getElementById('plist'); p.innerHTML='';
- names.forEach(function(n,i){ var r=document.createElement('div'); r.className='p-row'; r.innerHTML='<input data-i="'+i+'" value="'+n.replace(/"/g,'')+'">'+(i<names.length-1?'<button data-swap="'+i+'" title="Échanger avec le suivant">⇄</button>':'')+'<button data-del="'+i+'">❌</button>'; p.appendChild(r); });
- p.querySelectorAll('input').forEach(function(inp){ inp.addEventListener('input',function(){ names[+inp.dataset.i]=inp.value.trim()||('Personnel '+(+inp.dataset.i+1)); }); });
- p.querySelectorAll('button[data-del]').forEach(function(b){ b.onclick=function(){ if(names.length<=2){ alert('Il faut au moins 2 personnels'); return; } names.splice(+b.dataset.del,1); if(nbJour>names.length) nbJour=names.length; if(nbNuit>nbJour) nbNuit=nbJour; document.getElementById('nbJour').value=nbJour; document.getElementById('nbNuit').value=nbNuit; renderParam(); renderMain(); renderTable(); }; });
- p.querySelectorAll('button[data-swap]').forEach(function(b){ b.onclick=function(){ swapPersonnel(+b.dataset.swap, +b.dataset.swap+1); }; });
- document.getElementById('nbJour').value=nbJour; document.getElementById('nbNuit').value=nbNuit;
+function quitter(){ location.reload(); }
+function toggleTheme(){ document.body.classList.toggle('light'); }
+function construireMenu(){
+ const nav=document.getElementById('menu'); nav.innerHTML="";
+ APPLIS.forEach((a,i)=>{ const b=document.createElement('button'); b.textContent=a.nom; b.onclick=()=>ouvrir(i,b); nav.appendChild(b); });
 }
-function renderTable(){
- var deb=new Date(document.getElementById('debut').value); var fin=new Date(document.getElementById('fin').value);
- var tb=document.getElementById('tbody'); var msg=document.getElementById('msg');
- if(isNaN(deb)||isNaN(fin)){msg.textContent='Choisis Début et Fin.';tb.innerHTML='';return;}
- if(fin<deb){msg.textContent='⚠ Fin avant Début.';tb.innerHTML='';return;}
- msg.textContent=''; var h=''; var cur=new Date(deb); var offset=0;
- while(cur<=fin){
-  var jour=[], nuit=[], repos=[];
-  for(var k=0;k<nbJour;k++){ jour.push(names[(offset+k)%names.length]); }
-  for(var k=0;k<nbNuit;k++){ nuit.push(jour[k]); }
-  names.forEach(function(n){ if(jour.indexOf(n)===-1) repos.push(n); });
-  // Si doublon de nom, repos calculé par indices pour éviter vide
-  if(repos.length===0){ names.forEach(function(n,idx){ var inJour=false; for(var k=0;k<nbJour;k++){ if((offset+k)%names.length===idx) inJour=true; } if(!inJour) repos.push(n); }); }
-  h+='<tr><td><b>'+fmt(cur)+'</b></td><td class="jour">'+jour.join(' + ')+'</td><td class="nuit">🌙 '+nuit.join(' + ')+'</td><td class="repos">'+(repos.join(' + ')||'-')+'</td></tr>';
-  cur.setDate(cur.getDate()+1); offset=(offset+1)%names.length;
- }
- tb.innerHTML=h;
- document.getElementById('legende').textContent='Le 1er jour commence par '+names[0]+' en tête de jour. '+nbJour+' de jour, '+nbNuit+' de nuit, les autres en repos. Rotation de 1 chaque jour.';
+function ouvrir(i,btn){
+ active=APPLIS[i];
+ document.querySelectorAll('#menu button').forEach(x=>x.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ document.getElementById('accueil').style.display='none';
+ const f=document.getElementById('vue'); f.classList.remove('hidden');
+ f.src = active.url + "?v=" + Date.now();
+ document.getElementById('etat').textContent="Ouvert : "+active.nom+" → "+active.url;
+ window.scrollTo({top:0,behavior:'smooth'});
 }
-document.getElementById('btnParam').onclick=function(){ var c=document.getElementById('paramCard'); c.classList.toggle('hidden'); renderParam(); };
-document.getElementById('closeParam').onclick=function(){ document.getElementById('paramCard').classList.add('hidden'); };
-document.getElementById('addP').onclick=function(){ names.push('Personnel '+(names.length+1)); renderParam(); renderMain(); renderTable(); };
-document.getElementById('applyParam').onclick=function(){
- var j=parseInt(document.getElementById('nbJour').value,10), nn=parseInt(document.getElementById('nbNuit').value,10);
- var err=document.getElementById('paramErr');
- if(isNaN(j)||isNaN(nn)||j<1||nn<1||nn>j||j>names.length){ err.textContent='⚠ Vérifie : 1 ≤ Nuit ≤ Jour ≤ nombre de personnels ('+names.length+')'; return; }
- err.textContent=''; nbJour=j; nbNuit=nn; document.getElementById('paramCard').classList.add('hidden'); renderMain(); renderTable();
-};
-['debut','fin'].forEach(function(id){document.getElementById(id).addEventListener('input',renderTable);});
-document.getElementById('prev').onclick=function(){shift(-7)}; document.getElementById('next').onclick=function(){shift(7)};
-document.getElementById('today').onclick=function(){var t=new Date(); var f=t.toISOString().slice(0,10); document.getElementById('debut').value=f; var e=new Date(t); e.setDate(e.getDate()+13); document.getElementById('fin').value=e.toISOString().slice(0,10); renderTable();};
-function shift(n){var d=document.getElementById('debut'); var f=document.getElementById('fin'); var a=new Date(d.value); a.setDate(a.getDate()+n); var b=new Date(f.value); b.setDate(b.getDate()+n); d.value=a.toISOString().slice(0,10); f.value=b.toISOString().slice(0,10); renderTable();}
-renderMain(); renderParam(); renderTable();
-</script></body></html>
+function rechargerDur(){
+ if(!active){ alert("Choisis d'abord une appli"); return; }
+ const f=document.getElementById('vue');
+ f.src = active.url + "?v=" + Date.now() + "&force=1";
+ document.getElementById('etat').textContent="Rechargement dur : "+active.nom+" — nouvelle version forcée";
+}
+function ouvrirPleinEcran(){
+ if(!active){ alert("Choisis d'abord une appli"); return; }
+ window.open(active.url + "?v=" + Date.now(), "_blank");
+}
+function horloge(){ const d=new Date(); const jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); const el=document.getElementById('horloge'); if(el) el.textContent=jour.charAt(0).toUpperCase()+jour.slice(1)+' — '+heure+' (heure locale)'; }
+setInterval(horloge,1000); horloge();
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+document.getElementById('code').addEventListener('keydown',e=>{ if(e.key==='Enter') entrer(); });
+</script>
+</body>
+</html>
