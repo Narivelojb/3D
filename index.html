@@ -67,7 +67,24 @@ body.plein-ecran #btnRetour{display:flex;align-items:center;justify-content:cent
 </div>
 <script>
 let CODE = localStorage.getItem("fusion_code") || "1234"; // Code par défaut d'ouverture : 1234
-function changerCode(){ const ancien = prompt("Code actuel :"); if(ancien === null) return; if(ancien !== CODE){ alert("Code actuel incorrect"); return; } const nouveau = prompt("Nouveau code :"); if(!nouveau) return; if(nouveau.length < 3){ alert("Choisis un code d'au moins 3 chiffres"); return; } CODE = nouveau; localStorage.setItem("fusion_code", nouveau); alert("Code changé"); }
+function changerCode(){
+  const nomActuel = document.getElementById('navire') ? document.getElementById('navire').textContent : "M/V BALTIC TRADER";
+  const nouveauNom = prompt("Nom à afficher (ex : M/V BALTIC TRADER) — laisse vide pour garder :", nomActuel);
+  if(nouveauNom === null) return;
+  if(nouveauNom.trim() !== ""){
+    document.getElementById('navire').textContent = nouveauNom.trim();
+    localStorage.setItem("fusion_nom", nouveauNom.trim());
+  }
+  const changer = confirm("Veux-tu aussi changer le code ?");
+  if(!changer) return;
+  const ancien = prompt("Code actuel :");
+  if(ancien === null) return;
+  if(ancien !== CODE){ alert("Code actuel incorrect"); return; }
+  const nouveau = prompt("Nouveau code :");
+  if(!nouveau) return;
+  if(nouveau.length < 3){ alert("Choisis un code d'au moins 3 chiffres"); return; }
+  CODE = nouveau; localStorage.setItem("fusion_code", nouveau); alert("Paramètres enregistrés");
+}
 // Fusion est dans fusion/ , les applis sont à côté -> ../
 const APPLIS=[
  {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
@@ -116,6 +133,7 @@ function quitterPleinEcran(){
  document.body.classList.remove('plein-ecran');
 }
 function horloge(){ const d=new Date(); const jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); const el=document.getElementById('horloge'); if(el) el.textContent=jour.charAt(0).toUpperCase()+jour.slice(1)+' — '+heure+' (heure locale)'; }
+const nomSauve = localStorage.getItem('fusion_nom'); if(nomSauve && document.getElementById('navire')) document.getElementById('navire').textContent = nomSauve;
 setInterval(horloge,1000); horloge();
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
 document.getElementById('code').addEventListener('keydown',e=>{ if(e.key==='Enter') entrer(); });
