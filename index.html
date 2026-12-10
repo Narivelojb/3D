@@ -34,6 +34,10 @@ body.light .home{background:#fff}
 code{background:#0003;padding:2px 6px;border-radius:6px}
 .note{font-size:13px;opacity:.85;line-height:1.5}
 .hidden{display:none}
+#btnRetour{display:none;background:#dc2626;border-color:#dc2626;color:#fff}
+body.plein-ecran header, body.plein-ecran nav, body.plein-ecran .tools, body.plein-ecran #accueil{display:none !important}
+body.plein-ecran iframe{height:100vh;margin:0;width:100%;border-radius:0}
+body.plein-ecran #btnRetour{display:block;position:fixed;top:10px;left:10px;z-index:99}
 </style>
 </head>
 <body>
@@ -47,33 +51,34 @@ code{background:#0003;padding:2px 6px;border-radius:6px}
 <p id="err" style="color:#f87171"></p>
 </div>
 <div id="app">
+<button id="btnRetour" onclick="quitterPleinEcran()">← Retour Fusion</button>
 <header>
-<div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Chaque appli dans son propre dépôt GitHub • Fusion = affichage seulement</div></div></div>
+<div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Dossier fusion/ à côté de releve/ stock/ maintenance/ PMS/ sonde/</div></div></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
 </header>
 <nav id="menu"></nav>
 <div class="tools">
 <button onclick="rechargerDur()">🔄 Recharger dur (vider cache)</button>
-<button onclick="ouvrirPleinEcran()">⛶ Ouvrir en plein écran</button>
+<button onclick="ouvrirPleinEcran()">⛶ Plein écran dans la fusion</button>
 <span id="etat">Choisis une appli</span>
 </div>
 <div id="accueil" class="home">
 <h2 style="margin-top:0">Ta structure — c'est bien ça</h2>
-<p class="note">Sur ta capture : <code>fusion</code> est un dépôt à part, à la racine.<br>
-Donc ce fichier est à <code>https://narivelojb.github.io/fusion/</code> et il affiche chaque appli par son adresse complète, par exemple <code>https://narivelojb.github.io/stock/</code>.<br>
-Ne mets pas les applis dans ce dépôt, elles restent chacune dans le leur.</p>
+<p class="note">Sur ta capture : <code>sonde / releve / budget / maintenance / PMS / stock / fusion</code> sont tous au même niveau.<br>
+Donc le fichier fusion est dans <code>fusion/index.html</code> et pour joindre ses voisines il doit monter d'un cran : <code>../releve/index.html</code>, etc.<br>
+Avec <code>releve/index.html</code> seul, ça ne marchait pas — il cherchait <code>fusion/releve/</code> qui n'existe pas.</p>
 </div>
 <iframe id="vue" class="hidden"></iframe>
 </div>
 <script>
 const CODE="1234";
-// Fusion est un dépôt à part, les applis sont dans leurs propres dépôts -> adresses complètes
+// Fusion est dans fusion/ , les applis sont à côté -> ../
 const APPLIS=[
- {nom:"📋 Relevé des paramètres", url:"https://narivelojb.github.io/releve/"},
- {nom:"📦 Gestion de stock", url:"https://narivelojb.github.io/stock/"},
- {nom:"🔧 Maintenance", url:"https://narivelojb.github.io/maintenance/"},
- {nom:"🗓️ PMS", url:"https://narivelojb.github.io/PMS/"},
- {nom:"⛽ SONDE GASOIL", url:"https://narivelojb.github.io/sonde/"},
+ {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
+ {nom:"📦 Gestion de stock", url:"../stock/index.html"},
+ {nom:"🔧 Maintenance", url:"../maintenance/index.html"},
+ {nom:"🗓️ PMS", url:"../PMS/index.html"},
+ {nom:"⛽ SONDE GASOIL", url:"../sonde/index.html"},
 ];
 let active=null;
 function entrer(){
@@ -107,7 +112,12 @@ function rechargerDur(){
 }
 function ouvrirPleinEcran(){
  if(!active){ alert("Choisis d'abord une appli"); return; }
- window.open(active.url + "?v=" + Date.now(), "_blank");
+ document.body.classList.add('plein-ecran');
+ document.getElementById('etat').textContent="Plein écran : "+active.nom+" — clique ← Retour Fusion pour revenir";
+ window.scrollTo({top:0});
+}
+function quitterPleinEcran(){
+ document.body.classList.remove('plein-ecran');
 }
 function horloge(){ const d=new Date(); const jour=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const heure=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); const el=document.getElementById('horloge'); if(el) el.textContent=jour.charAt(0).toUpperCase()+jour.slice(1)+' — '+heure+' (heure locale)'; }
 setInterval(horloge,1000); horloge();
