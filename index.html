@@ -87,11 +87,11 @@ function changerCode(){
 }
 // Fusion est dans fusion/ , les applis sont à côté -> ../
 const APPLIS=[
- {nom:"📋 Relevé des paramètres", url:"../releve/index.html"},
- {nom:"📦 Gestion de stock", url:"../stock/index.html"},
- {nom:"🔧 Maintenance", url:"../maintenance/index.html"},
- {nom:"🗓️ PMS", url:"../PMS/index.html"},
- {nom:"⛽ SONDE GASOIL", url:"../sonde/index.html"},
+ {nom:"📋 Relevé des paramètres", url:"../releve"},
+ {nom:"📦 Gestion de stock", url:"../stock"},
+ {nom:"🔧 Maintenance", url:"../maintenance"},
+ {nom:"🗓️ PMS", url:"../PMS"},
+ {nom:"⛽ SONDE GASOIL", url:"../sonde"},
 ];
 let active=null;
 function entrer(){
@@ -113,7 +113,7 @@ function ouvrir(i,btn){
  if(btn) btn.classList.add('active');
  document.getElementById('accueil').style.display='none';
  const f=document.getElementById('vue'); f.classList.remove('hidden');
- f.src = active.url + "?v=" + Date.now();
+ f.src = active.url; // adresse propre, sans ?v=
  document.getElementById('etat').textContent="Ouvert : "+active.nom+" → "+active.url;
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -131,7 +131,7 @@ function ouvrirPleinEcran(){
 }
 function ouvrirSeule(){
  if(!active){ alert("Choisis d'abord une appli"); return; }
- window.open(active.url + "?v=" + Date.now(), "_blank");
+ window.open(active.url, "_blank"); // adresse propre, sans ?v=
 }
 function quitterPleinEcran(){
  document.body.classList.remove('plein-ecran');
