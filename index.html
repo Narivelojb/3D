@@ -34,6 +34,7 @@ body.light .home{background:#fff}
 code{background:#0003;padding:2px 6px;border-radius:6px}
 .note{font-size:13px;opacity:.85;line-height:1.5}
 .hidden{display:none}
+.btn-icone{width:42px;height:42px;padding:0;font-size:20px;display:inline-flex;align-items:center;justify-content:center}
 #btnRetour{display:none;background:#dc2626;border-color:#dc2626;color:#fff}
 body.plein-ecran header, body.plein-ecran nav, body.plein-ecran .tools, body.plein-ecran #accueil{display:none !important}
 body.plein-ecran iframe{height:100vh;margin:0;width:100%;border-radius:0}
@@ -54,12 +55,10 @@ body.plein-ecran #btnRetour{display:block;position:fixed;top:10px;left:10px;z-in
 <button id="btnRetour" onclick="quitterPleinEcran()">← Retour Fusion</button>
 <header>
 <div class="head-left"><img class="logo" src="icon.png" alt="Fusion 5"><div><h1>Fusion 5 — <span id="navire" contenteditable="true">M/V BALTIC TRADER</span></h1><div class="date-heure" id="horloge"></div><div class="sub">Dossier fusion/ à côté de releve/ stock/ maintenance/ PMS/ sonde/</div></div></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn-icone" title="Recharger dur (vider cache)" aria-label="Recharger dur" onclick="rechargerDur()">🔄</button><button class="btn-icone" title="Plein écran dans la fusion" aria-label="Plein écran" onclick="ouvrirPleinEcran()">⛶</button><button onclick="toggleTheme()">🌗 Thème</button><button onclick="quitter()">Quitter</button></div>
 </header>
 <nav id="menu"></nav>
 <div class="tools">
-<button onclick="rechargerDur()">🔄 Recharger dur (vider cache)</button>
-<button onclick="ouvrirPleinEcran()">⛶ Plein écran dans la fusion</button>
 <span id="etat">Choisis une appli</span>
 </div>
 <div id="accueil" class="home">
